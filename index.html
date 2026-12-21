@@ -232,7 +232,7 @@ Object.keys(data).forEach(function(k){
   for(var i=1;i<=total;i++){var a=document.createElement("a");a.href="#"+k.charAt(0)+"-"+i;a.textContent=k.charAt(0).toUpperCase()+i+". "+data[k][i-1][0];g.appendChild(a);}
   mb.appendChild(g);
 });
-btn.onclick=function(){menu.classList.toggle("open");};
+btn.onclick=function(){if(!menu.classList.contains("open")){menu.style.paddingTop=(document.getElementById("hdr").getBoundingClientRect().bottom+16)+"px";}menu.classList.toggle("open");};
 document.getElementById("msearch").oninput=function(){var v=this.value.toLowerCase();document.querySelectorAll("#menu .grid a").forEach(function(a){a.style.display=a.textContent.toLowerCase().indexOf(v)>-1?"block":"none";});};
 menu.onclick=function(e){var t=e.target;if(t.tagName==="A"){var el=document.getElementById(t.getAttribute("href").slice(1));if(el){el.classList.remove("closed");el.parentNode.classList.remove("closed");}menu.classList.remove("open");}else if(t===menu){menu.classList.remove("open");}};
 window.addEventListener("scroll",function(){up.classList.toggle("show",window.scrollY>400);});
