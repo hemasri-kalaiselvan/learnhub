@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LearnHub</title>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fbfaf7;--ink:#1f2933;--soft:#52606d;--line:#d9d6cc;--code:#f0eee6;--accent:#1d5c63;--outbg:#e6f1ef}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:680px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:20px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--soft);margin:0 0 28px;font-size:15px}
+nav{display:flex;gap:4px;flex-wrap:nowrap;margin:0 0 8px;overflow-x:auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav a{flex:1 1 auto;text-align:center;white-space:nowrap;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:6px 6px;text-decoration:none;font:12px system-ui,sans-serif}
+h2{font-size:22px;margin:40px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent);color:var(--accent)}
+.entry{padding:20px 0;border-bottom:1px solid var(--line)}
+.q{font-weight:bold;margin:0 0 12px}
+.tw{overflow-x:auto;margin:0 0 12px}
+.tn{font:600 13px system-ui,sans-serif;color:var(--soft);margin:0 0 3px}
+table{border-collapse:collapse;font:14px system-ui,sans-serif;min-width:200px}
+th,td{border:1px solid var(--line);padding:4px 12px;text-align:left}
+th{background:var(--code)}
+td.n{color:var(--soft);font-style:italic}
+.out{border-left:4px solid var(--accent);padding-left:10px;margin:0 0 12px}
+.out th{background:var(--outbg)}
+pre{margin:0 0 12px;padding:14px;background:var(--code);border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.e{margin:0;color:var(--soft);font-size:16px}
+.empty{color:var(--soft);font-style:italic;padding:16px 0}
+.entry,section{scroll-margin-top:140px}
+#mbtn{position:absolute;top:4px;right:0;z-index:30;width:32px;height:32px;border-radius:50%;border:1px solid var(--accent);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#mbtn i{display:block;width:16px;height:2px;background:var(--accent);position:relative}
+#mbtn i::before,#mbtn i::after{content:"";position:absolute;left:0;width:16px;height:2px;background:var(--accent)}
+#mbtn i::before{top:-5px}
+#mbtn i::after{top:5px}
+#menu{position:fixed;inset:0;z-index:12;background:#fbfaf7;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 130px) 20px 40px;display:none}
+#menu.open{display:block}
+#menu h3{margin:0 0 4px;font-size:20px}
+.mh{font:600 16px system-ui,sans-serif;color:var(--accent);margin:20px 0 8px}
+.grid{display:flex;flex-direction:column;gap:6px;font:15px system-ui,sans-serif;color:var(--soft)}
+.grid a{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;background:#fff;line-height:1.4}
+#msearch{width:100%;margin:8px 0 0;padding:10px 12px;font:16px system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+#totop{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10;width:44px;height:44px;border-radius:50%;border:1px solid var(--accent);background:var(--accent);color:#fff;font:22px system-ui,sans-serif;cursor:pointer;display:none;padding:0}
+#totop.show{display:block}
+[hidden]{display:none!important}
+.back{color:var(--accent);text-decoration:none}
+.crumb{color:var(--soft);font-weight:normal}
+.homeh{font-size:30px;margin:8px 0 4px}
+.homesub{color:var(--soft);margin:0 0 24px;font-size:15px}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.card b{display:block;font-size:22px;color:var(--accent);margin-bottom:4px}
+.card span{color:var(--soft);font:14px system-ui,sans-serif}
+section h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+section h2::after{content:"▾";font-size:18px}
+section.closed h2::after{content:"▸"}
+section.closed .entry,section.closed .empty{display:none}
+.q{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.q::after{content:"▾";color:var(--accent);flex:none}
+.entry.closed .q::after{content:"▸"}
+.entry.closed>*:not(.q){display:none}
+.entry.closed .q{margin-bottom:0}
+.ctl{display:flex;gap:10px;margin:0}
+.ctl button{font:14px system-ui,sans-serif;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+</style>
+<meta name="claude:search" content="LearnHub is a personal learning app with a home screen of subjects. SQL opens a notebook of practice questions with sample tables, queries, outputs and short explanations in Beginner, Intermediate and Advanced levels. Python is listed as coming soon. Light colors, works on phone and desktop.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="menu"><h3>Jump to a question</h3><input id="msearch" type="search" placeholder="Search questions"><div id="menuBody"></div></div>
+<button id="totop" aria-label="Back to top">&#8593;</button>
+<main id="home" class="view">
+<h1 class="homeh">LearnHub</h1>
+<p class="homesub">Pick a subject</p>
+<div id="cards"></div>
+</main>
+<main id="sqlView" class="view" hidden>
+<header id="hdr">
+<h1><a href="#" id="backSql" class="back">&#8249; LearnHub</a> <span class="crumb">/ SQL</span></h1>
+<button id="mbtn" aria-label="Open question menu"><i></i></button>
+<nav><a href="#beginner">Beginner</a><a href="#intermediate">Intermediate</a><a href="#advanced">Advanced</a></nav>
+<div class="ctl"><button id="expAll">Expand all</button><button id="colAll">Collapse all</button></div>
+</header>
+<section id="beginner"><h2>Beginner</h2></section>
+<section id="intermediate"><h2>Intermediate</h2></section>
+<section id="advanced"><h2>Advanced</h2></section>
+</main>
+<main id="pyView" class="view" hidden>
+<header>
+<h1><a href="#" id="backPy" class="back">&#8249; LearnHub</a> <span class="crumb">/ Python</span></h1>
+</header>
+<p class="empty">Nothing here yet. Python lessons will be added as we learn.</p>
+</main>
+<script>
+var T={
+A:{n:"orders",c:["id","customer","city","amount"],r:[[1,"Ravi","Chennai",500],[2,"Priya","Madurai",800],[3,"Ravi","Chennai",300],[4,"Kumar","Salem",1200]]},
+B:{n:"customers",c:["cid","name","city"],r:[[1,"Ravi","Chennai"],[2,"Priya","Madurai"],[3,"Kumar","Salem"],[4,"Divya","Chennai"]]},
+B2:{n:"customers",c:["cid","name","city"],r:[[1,"Ravi","Chennai"],[2,"Priya","Madurai"],[3,"Kumar","Salem"],[4,"Divya","Chennai"],[5,"Meena",null]]},
+C:{n:"orders",c:["oid","cid","amount"],r:[[101,1,500],[102,2,800],[103,1,300],[104,3,1200]]},
+D:{n:"sales",c:["rep","amount"],r:[["Asha",500],["Bala",800],["Chitra",800],["Dev",300]]},
+E:{n:"students",c:["sid","name","class"],r:[[1,"Arun","10A"],[2,"Bhavya","10B"],[3,"Charan","10A"],[4,"Deepa","10B"],[5,"Esha","10A"]]},
+F:{n:"marks",c:["sid","subject","score"],r:[[1,"Maths",80],[1,"Science",70],[2,"Maths",90],[3,"Maths",60],[3,"Science",65],[4,"Science",85]]},
+G:{n:"class_a",c:["name"],r:[["Arun"],["Bhavya"],["Charan"]]},
+H:{n:"class_b",c:["name"],r:[["Charan"],["Deepa"],["Esha"]]},
+I:{n:"employees",c:["eid","name","manager_id"],r:[[1,"Asha",null],[2,"Bala",1],[3,"Chitra",1],[4,"Dev",2]]}
+};
+var data={
+beginner:[
+["Show all orders from Chennai.",["A"],"SELECT * FROM orders WHERE city = 'Chennai';",["id","customer","city","amount"],[[1,"Ravi","Chennai",500],[3,"Ravi","Chennai",300]],"WHERE keeps only the rows that match. Text values go in single quotes."],
+["Show the highest single order and who placed it.",["A"],"SELECT customer, amount\nFROM orders\nORDER BY amount DESC\nLIMIT 1;",["customer","amount"],[["Kumar",1200]],"Sort biggest first with DESC, then keep only the first row with LIMIT 1."],
+["Show customers from Madurai or Salem.",["B"],"SELECT * FROM customers\nWHERE city IN ('Madurai', 'Salem');",["cid","name","city"],[[2,"Priya","Madurai"],[3,"Kumar","Salem"]],"IN checks a list of values. It is a shorter way of writing two conditions joined by OR."],
+["Show customers whose name ends with the letter i.",["B"],"SELECT * FROM customers\nWHERE name LIKE '%i';",["cid","name","city"],[[1,"Ravi","Chennai"]],"LIKE matches text patterns, and % means anything. '%i' means any text that ends with i."],
+["Show each city only once, sorted A to Z.",["B"],"SELECT DISTINCT city\nFROM customers\nORDER BY city;",["city"],[["Chennai"],["Madurai"],["Salem"]],"DISTINCT removes repeated values. ORDER BY sorts the result and always comes last."],
+["Show orders where amount is more than 400 or cid is 3.",["C"],"SELECT * FROM orders\nWHERE amount > 400 OR cid = 3;",["oid","cid","amount"],[[101,1,500],[102,2,800],[104,3,1200]],"OR keeps a row if either condition is true. AND would need both to be true."],
+["Show orders between 300 and 800.",["C"],"SELECT * FROM orders\nWHERE amount BETWEEN 300 AND 800;",["oid","cid","amount"],[[101,1,500],[102,2,800],[103,1,300]],"BETWEEN includes both end values, so 300 and 800 are part of the result."],
+["Show the 3 smallest orders.",["C"],"SELECT * FROM orders\nORDER BY amount\nLIMIT 3;",["oid","cid","amount"],[[103,1,300],[101,1,500],[102,2,800]],"ORDER BY sorts smallest first by default. LIMIT 3 keeps the first three rows."],
+["Show customers whose city is not recorded.",["B2"],"SELECT * FROM customers\nWHERE city IS NULL;",["cid","name","city"],[[5,"Meena",null]],"NULL means unknown, so use IS NULL. Writing city = NULL never matches anything."],
+["Show customers from Chennai or Salem.",["B"],"SELECT * FROM customers\nWHERE city IN ('Chennai', 'Salem');",["cid","name","city"],[[1,"Ravi","Chennai"],[3,"Kumar","Salem"],[4,"Divya","Chennai"]],"IN is a shorter way of writing city = 'Chennai' OR city = 'Salem'."],
+["Show customers whose name starts with the letter D.",["B"],"SELECT * FROM customers\nWHERE name LIKE 'D%';",["cid","name","city"],[[4,"Divya","Chennai"]],"In LIKE, % means anything. 'D%' means any text that starts with D."],
+["Show orders with an amount above 400 and cid 1.",["C"],"SELECT * FROM orders\nWHERE amount > 400 AND cid = 1;",["oid","cid","amount"],[[101,1,500]],"AND needs both conditions to be true. Order 103 is cid 1 but its amount is only 300, so it is left out."],
+["Show orders with an amount from 500 to 1000.",["C"],"SELECT * FROM orders\nWHERE amount BETWEEN 500 AND 1000;",["oid","cid","amount"],[[101,1,500],[102,2,800]],"BETWEEN includes both ends, so an amount of exactly 500 or 1000 would be included."],
+["Show the 2 biggest orders.",["C"],"SELECT * FROM orders\nORDER BY amount DESC\nLIMIT 2;",["oid","cid","amount"],[[104,3,1200],[102,2,800]],"DESC sorts biggest first. LIMIT 2 keeps only the first two rows."]
+],
+intermediate:[
+["Find the total amount for each customer.",["A"],"SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer;",["customer","total"],[["Ravi",800],["Priya",800],["Kumar",1200]],"GROUP BY makes one row per customer, and SUM adds up each group. Grouping by id fails because every id is unique, so nothing gets added."],
+["Show customers whose total amount is more than 700.",["A"],"SELECT customer, SUM(amount) AS total\nFROM orders\nGROUP BY customer\nHAVING SUM(amount) > 700;",["customer","total"],[["Ravi",800],["Priya",800],["Kumar",1200]],"WHERE filters rows before grouping. HAVING filters groups after grouping, so use it with totals."],
+["Count how many orders each customer has placed.",["C"],"SELECT cid, COUNT(*) AS order_count\nFROM orders\nGROUP BY cid;",["cid","order_count"],[[1,2],[2,1],[3,1]],"COUNT(*) counts the rows in each group. Every order row has a cid, so you get one group per customer."],
+["Show each order with the customer's name.",["B","C"],"SELECT o.*, c.name\nFROM orders o\nJOIN customers c ON o.cid = c.cid;",["oid","cid","amount","name"],[[101,1,500,"Ravi"],[102,2,800,"Priya"],[103,1,300,"Ravi"],[104,3,1200,"Kumar"]],"JOIN matches rows from both tables where cid is equal. The letters o and c are short names for the tables."],
+["Show the total amount spent per city.",["B","C"],"SELECT c.city, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON o.cid = c.cid\nGROUP BY c.city;",["city","total"],[["Chennai",800],["Madurai",800],["Salem",1200]],"Join first to bring the city next to each order, then group by city and add up. Check the column is amount, not amt."],
+["Show the names of customers who placed more than 1 order.",["B","C"],"SELECT c.name, COUNT(o.oid) AS order_count\nFROM customers c\nJOIN orders o ON c.cid = o.cid\nGROUP BY c.cid, c.name\nHAVING COUNT(o.oid) > 1;",["name","order_count"],[["Ravi",2]],"Group by cid so two customers with the same name are not merged. Write the full COUNT in HAVING, because aliases fail in some databases."],
+["Show all customers, including those with no orders, with their total amount.",["B","C"],"SELECT c.name, COALESCE(SUM(o.amount), 0) AS total\nFROM customers c\nLEFT JOIN orders o ON c.cid = o.cid\nGROUP BY c.name;",["name","total"],[["Ravi",800],["Priya",800],["Kumar",1200],["Divya",0]],"LEFT JOIN keeps every customer, even without orders. COALESCE changes an empty (NULL) total to 0."],
+["Show the average order amount per customer.",["C"],"SELECT cid, AVG(amount) AS avg_amount\nFROM orders\nGROUP BY cid;",["cid","avg_amount"],[[1,400],[2,800],[3,1200]],"AVG works on each group made by GROUP BY, so you get one average per customer."],
+["Show how many different customers have placed orders.",["C"],"SELECT COUNT(DISTINCT cid) AS customers\nFROM orders;",["customers"],[[3]],"COUNT(DISTINCT cid) counts each customer once, even if they placed many orders."],
+["Show the smallest and largest order amount for each customer.",["C"],"SELECT cid, MIN(amount), MAX(amount)\nFROM orders\nGROUP BY cid;",["cid","MIN(amount)","MAX(amount)"],[[1,300,500],[2,800,800],[3,1200,1200]],"MIN and MAX are summary functions, so any other column in SELECT must be in GROUP BY."],
+["Show customers whose average order is more than 600.",["C"],"SELECT cid\nFROM orders\nGROUP BY cid\nHAVING AVG(amount) > 600;",["cid"],[[2],[3]],"HAVING filters groups after the average is worked out. WHERE cannot use AVG."],
+["Show the names of customers who have never placed an order.",["B","C"],"SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON c.cid = o.cid\nWHERE o.cid IS NULL;",["name"],[["Divya"]],"LEFT JOIN keeps every customer. When there is no matching order, the orders side is NULL, so IS NULL finds the customers with none. Adding IS NOT NULL would remove them again."],
+["Show the same customers using NOT IN.",["B","C"],"SELECT name\nFROM customers\nWHERE cid NOT IN (SELECT cid FROM orders);",["name"],[["Divya"]],"NOT IN keeps customers whose cid is not in the list of ordering customers. If the list contains a NULL, nothing is returned, so LEFT JOIN is the safer choice."],
+["Show each customer's name and number of orders, with 0 for customers who have none.",["B","C"],"SELECT c.name, COUNT(o.oid) AS num_orders\nFROM customers c\nLEFT JOIN orders o ON c.cid = o.cid\nGROUP BY c.cid, c.name;",["name","num_orders"],[["Ravi",2],["Priya",1],["Kumar",1],["Divya",0]],"COUNT(o.oid) skips NULLs, so customers with no orders get 0 without COALESCE. COUNT(*) would wrongly give 1. Put every non-summary column in GROUP BY."],
+["Show the names of customers whose total spending is more than 700.",["B","C"],"SELECT c.name, SUM(o.amount) AS total_spent\nFROM customers c\nJOIN orders o ON c.cid = o.cid\nGROUP BY c.cid, c.name\nHAVING SUM(o.amount) > 700;",["name","total_spent"],[["Ravi",800],["Priya",800],["Kumar",1200]],"Write the full SUM in HAVING. Using the alias total_spent works in MySQL but fails in Postgres and SQL Server."],
+["Show each order with a label: 'Big' if the amount is 800 or more, otherwise 'Small'.",["C"],"SELECT *,\n  CASE\n    WHEN amount >= 800 THEN 'Big'\n    ELSE 'Small'\n  END AS size\nFROM orders;",["oid","cid","amount","size"],[[101,1,500,"Small"],[102,2,800,"Big"],[103,1,300,"Small"],[104,3,1200,"Big"]],"CASE works like if / else. SQL checks each WHEN from top to bottom and stops at the first match. Always finish with END."],
+["Show how many Big and how many Small orders there are, in one row.",["C"],"SELECT\n  SUM(CASE WHEN amount >= 800 THEN 1 ELSE 0 END) AS big,\n  SUM(CASE WHEN amount < 800 THEN 1 ELSE 0 END) AS small\nFROM orders;",["big","small"],[[2,2]],"Each CASE turns a row into 1 or 0, and SUM adds those up. This counts several groups in a single row."],
+["Show each customer's cid and total, labelled 'VIP' if the total is more than 1000, otherwise 'Regular'.",["C"],"SELECT cid,\n  SUM(amount) AS total,\n  CASE\n    WHEN SUM(amount) > 1000 THEN 'VIP'\n    ELSE 'Regular'\n  END AS type\nFROM orders\nGROUP BY cid;",["cid","total","type"],[[1,800,"Regular"],[2,800,"Regular"],[3,1200,"VIP"]],"CASE can use a summary function directly, so no subquery is needed. Match the wording: more than 1000 means > 1000, not >= 1000."],
+["Show the count, total, average, smallest and largest order amount in one row.",["C"],"SELECT COUNT(*), SUM(amount), AVG(amount),\n       MIN(amount), MAX(amount)\nFROM orders;",["COUNT(*)","SUM(amount)","AVG(amount)","MIN(amount)","MAX(amount)"],[[4,2800,700,300,1200]],"Without GROUP BY, summary functions treat the whole table as one group and return one row."],
+["Show the average order amount rounded to 1 decimal place.",["C"],"SELECT ROUND(AVG(amount), 1) AS avg_amount\nFROM orders;",["avg_amount"],[[700]],"ROUND(value, 1) keeps one digit after the decimal point. Here the average is exactly 700."],
+["Show each order with a size: High for 1000 or more, Medium for 500 or more, otherwise Low.",["C"],"SELECT oid, amount,\n  CASE\n    WHEN amount >= 1000 THEN 'High'\n    WHEN amount >= 500 THEN 'Medium'\n    ELSE 'Low'\n  END AS size\nFROM orders;",["oid","amount","size"],[[101,500,"Medium"],[102,800,"Medium"],[103,300,"Low"],[104,1200,"High"]],"SQL stops at the first matching WHEN, so the order matters. Put the biggest limit first."],
+["Show how many orders are 500 or more, and how many are below 500.",["C"],"SELECT\n  SUM(CASE WHEN amount >= 500 THEN 1 ELSE 0 END) AS big_orders,\n  SUM(CASE WHEN amount < 500 THEN 1 ELSE 0 END) AS small_orders\nFROM orders;",["big_orders","small_orders"],[[3,1]],"CASE turns each row into 1 or 0, and SUM adds them up, giving two counts in one row."],
+["Show the orders that are above the average order amount.",["C"],"SELECT * FROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders);",["oid","cid","amount"],[[102,2,800],[104,3,1200]],"The query in brackets runs first and returns the average, 700. The outer query then keeps orders above it."],
+["Show customers whose total is more than 700, using a CTE.",["C"],"WITH totals AS (\n  SELECT cid, SUM(amount) AS tot\n  FROM orders\n  GROUP BY cid\n)\nSELECT cid, tot\nFROM totals\nWHERE tot > 700;",["cid","tot"],[[1,800],[2,800],[3,1200]],"A CTE (WITH) gives a name to a step. It runs first, and the final SELECT reads from it like a table."],
+["Show the orders that are below the average order amount.",["C"],"SELECT * FROM orders\nWHERE amount < (SELECT AVG(amount) FROM orders);",["oid","cid","amount"],[[101,1,500],[103,1,300]],"The subquery in brackets returns the average, 700. The outer query keeps the orders below it."],
+["Using a CTE for each customer's total, show the cid whose total is greater than the average of the totals.",["C"],"WITH tmp AS (\n  SELECT cid, SUM(amount) AS total\n  FROM orders\n  GROUP BY cid\n)\nSELECT cid\nFROM tmp\nWHERE total > (SELECT AVG(total) FROM tmp);",["cid"],[[3]],"A summary function like AVG cannot sit directly in WHERE. Put it in a subquery in brackets, and the average of the totals (about 933) is worked out first."],
+["Using a CTE, show the highest-spending customer's cid and total.",["C"],"WITH tmp AS (\n  SELECT cid, SUM(amount) AS total\n  FROM orders\n  GROUP BY cid\n)\nSELECT cid, total\nFROM tmp\nWHERE total = (SELECT MAX(total) FROM tmp);",["cid","total"],[[3,1200]],"Comparing with MAX(total) returns every customer tied for the top. ORDER BY with LIMIT 1 would return only one of them."],
+["Show the names of customers whose total spending is more than 700, biggest spender first.",["B","C"],"SELECT c.name, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON c.cid = o.cid\nGROUP BY c.cid, c.name\nHAVING SUM(o.amount) > 700\nORDER BY total DESC, c.name;",["name","total"],[["Kumar",1200],["Priya",800],["Ravi",800]],"More than 700 in total means group first and filter with HAVING SUM. A WHERE on amount tests single orders, so Ravi (500 + 300) would be missed."],
+["Show the city with the highest total spending.",["B","C"],"WITH tmp AS (\n  SELECT c.city, SUM(o.amount) AS total\n  FROM customers c\n  JOIN orders o ON c.cid = o.cid\n  GROUP BY c.city\n)\nSELECT city, total\nFROM tmp\nWHERE total = (SELECT MAX(total) FROM tmp);",["city","total"],[["Salem",1200]],"SUM needs GROUP BY city, or the database gives an error. Comparing with MAX keeps every city that ties for the top."],
+["Label each order 'Above average' or 'Not above average'.",["C"],"SELECT *,\n  CASE\n    WHEN amount > (SELECT AVG(amount) FROM orders)\n      THEN 'Above average'\n    ELSE 'Not above average'\n  END AS status\nFROM orders;",["oid","cid","amount","status"],[[101,1,500,"Not above average"],[102,2,800,"Above average"],[103,1,300,"Not above average"],[104,3,1200,"Above average"]],"AVG cannot sit next to a single row's amount on its own. Put it in a subquery, or use AVG(amount) OVER (), so it is worked out first."],
+["Show the names of students whose total score is 150 or more.",["E","F"],"SELECT s.name, SUM(m.score) AS total\nFROM students s\nJOIN marks m ON s.sid = m.sid\nGROUP BY s.sid, s.name\nHAVING SUM(m.score) >= 150;",["name","total"],[["Arun",150]],"Group by student, add up the scores, then filter with HAVING. 150 or more includes exactly 150, so use >=."],
+["Show each subject with its average score, rounded to 1 decimal place.",["F"],"SELECT subject,\n  ROUND(AVG(score), 1) AS avg_score\nFROM marks\nGROUP BY subject;",["subject","avg_score"],[["Maths",76.7],["Science",73.3]],"ROUND(value, 1) keeps one decimal place. Give the new column a name with AS."],
+["Show the names of students who have no marks.",["E","F"],"SELECT s.name\nFROM students s\nLEFT JOIN marks m ON s.sid = m.sid\nWHERE m.sid IS NULL;",["name"],[["Esha"]],"LEFT JOIN keeps every student. Students with no marks have NULL on the marks side, and IS NULL finds them."],
+["Show every mark row that is above the overall average score.",["F"],"SELECT sid, subject, score\nFROM marks\nWHERE score > (SELECT AVG(score) FROM marks);",["sid","subject","score"],[[1,"Maths",80],[2,"Maths",90],[4,"Science",85]],"The subquery in brackets returns the overall average, 75. The outer query keeps only the rows above it."],
+["Show each city in capital letters and the length of each name.",["B"],"SELECT name,\n  UPPER(city) AS city_upper,\n  LENGTH(name) AS name_length\nFROM customers;",["name","city_upper","name_length"],[["Ravi","CHENNAI",4],["Priya","MADURAI",5],["Kumar","SALEM",5],["Divya","CHENNAI",5]],"UPPER changes text to capital letters. LENGTH counts the characters (it is called LEN in SQL Server)."],
+["Show each name and city joined into one text.",["B"],"SELECT CONCAT(name, ' from ', city) AS info\nFROM customers;",["info"],[["Ravi from Chennai"],["Priya from Madurai"],["Kumar from Salem"],["Divya from Chennai"]],"CONCAT joins pieces of text. Postgres and SQLite can also join text with ||."],
+["Show the first 3 letters of each name.",["B"],"SELECT name,\n  SUBSTRING(name, 1, 3) AS short_name\nFROM customers;",["name","short_name"],[["Ravi","Rav"],["Priya","Pri"],["Kumar","Kum"],["Divya","Div"]],"SUBSTRING(text, start, count) cuts out part of the text. Counting starts at 1, not 0."],
+["Show each name in lowercase, with its length.",["B"],"SELECT LOWER(name) AS lower_name,\n  LENGTH(name) AS name_length\nFROM customers;",["lower_name","name_length"],[["ravi",4],["priya",5],["kumar",5],["divya",5]],"LOWER changes text to small letters. Use a clear alias instead of reusing the column name."],
+["Show each name and city joined like Ravi - Chennai.",["B"],"SELECT CONCAT(name, ' - ', city) AS info\nFROM customers;",["info"],[["Ravi - Chennai"],["Priya - Madurai"],["Kumar - Salem"],["Divya - Chennai"]],"Copy the format exactly. The spaces around the hyphen are part of the answer."],
+["Show the last letter of each name.",["B"],"SELECT name,\n  SUBSTRING(name, LENGTH(name), 1) AS last_letter\nFROM customers;",["name","last_letter"],[["Ravi","i"],["Priya","a"],["Kumar","r"],["Divya","a"]],"The last letter starts at position LENGTH(name) and is 1 character long."],
+["Show every name that appears in class_a or class_b, with no repeats.",["G","H"],"SELECT name FROM class_a\nUNION\nSELECT name FROM class_b;",["name"],[["Arun"],["Bhavya"],["Charan"],["Deepa"],["Esha"]],"UNION stacks two results and removes repeats. Both queries need the same number of columns, with matching types."],
+["Show every name from both classes, keeping the repeats.",["G","H"],"SELECT name FROM class_a\nUNION ALL\nSELECT name FROM class_b;",["name"],[["Arun"],["Bhavya"],["Charan"],["Charan"],["Deepa"],["Esha"]],"UNION ALL keeps every row, so Charan appears twice. It is also faster, because it skips the repeat check."],
+["Show all names in either class, with no repeats, sorted A to Z.",["G","H"],"SELECT name FROM class_a\nUNION\nSELECT name FROM class_b\nORDER BY name;",["name"],[["Arun"],["Bhavya"],["Charan"],["Deepa"],["Esha"]],"ORDER BY goes once, at the very end, and sorts the combined result."],
+["Show the names that are in both classes.",["G","H"],"SELECT name\nFROM class_a\nWHERE name IN (SELECT name FROM class_b);",["name"],[["Charan"]],"IN keeps the names from class_a that also appear in the list from class_b. INTERSECT does the same job in many databases."],
+["Count how many different names there are across both classes.",["G","H"],"SELECT COUNT(*) AS different_names\nFROM (\n  SELECT name FROM class_a\n  UNION\n  SELECT name FROM class_b\n) a;",["different_names"],[[5]],"UNION already removes repeats, so DISTINCT is not needed. With UNION ALL you would need it."],
+["Show each employee with their manager's name, including employees who have no manager.",["I"],"SELECT e.name AS employee,\n  m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.eid;",["employee","manager"],[["Asha",null],["Bala","Asha"],["Chitra","Asha"],["Dev","Bala"]],"A self join joins a table to itself, using two different aliases: e for the employee and m for the manager. LEFT JOIN keeps Asha, who has no manager."]
+],
+advanced:[
+["Show each order with the average order amount next to it on every row.",["C"],"SELECT *, AVG(amount) OVER () AS average\nFROM orders;",["oid","cid","amount","average"],[[101,1,500,700],[102,2,800,700],[103,1,300,700],[104,3,1200,700]],"OVER () makes AVG a window function. Unlike GROUP BY, it keeps every row and repeats the average on each one."],
+["Number the orders from the smallest to the largest amount.",["C"],"SELECT *,\n  ROW_NUMBER() OVER (ORDER BY amount) AS rn\nFROM orders;",["oid","cid","amount","rn"],[[103,1,300,1],[101,1,500,2],[102,2,800,3],[104,3,1200,4]],"ROW_NUMBER numbers the rows in the order you give. DESC puts the biggest first, so for smallest to largest leave it out."],
+["Show each order with its customer's total spending.",["C"],"SELECT *,\n  SUM(amount) OVER (PARTITION BY cid) AS total\nFROM orders;",["oid","cid","amount","total"],[[101,1,500,800],[102,2,800,800],[103,1,300,800],[104,3,1200,1200]],"PARTITION BY works like GROUP BY but keeps every row. It only names the column. DESC belongs in ORDER BY, not in PARTITION BY."],
+["Show each rep with a RANK by amount, highest first.",["D"],"SELECT rep,\n  RANK() OVER (ORDER BY amount DESC) AS rnk\nFROM sales;",["rep","rnk"],[["Bala",1],["Chitra",1],["Asha",3],["Dev",4]],"RANK gives tied rows the same number and then skips. Two reps share rank 1, so the next rank is 3."],
+["Show each rep with a DENSE_RANK by amount, highest first.",["D"],"SELECT rep,\n  DENSE_RANK() OVER (ORDER BY amount DESC) AS rnk\nFROM sales;",["rep","rnk"],[["Bala",1],["Chitra",1],["Asha",2],["Dev",3]],"DENSE_RANK also gives ties the same number but does not skip, so the next rank is 2."],
+["Show each order with a running total of amount, ordered by oid.",["C"],"SELECT *,\n  SUM(amount) OVER (ORDER BY oid) AS running\nFROM orders;",["oid","cid","amount","running"],[[101,1,500,500],[102,2,800,1300],[103,1,300,1600],[104,3,1200,2800]],"Adding ORDER BY inside OVER makes SUM add up the rows so far. Give the new column a name with AS."],
+["Show each customer's biggest order.",["C"],"WITH r AS (\n  SELECT oid, cid, amount,\n    RANK() OVER (PARTITION BY cid ORDER BY amount DESC) AS rnk\n  FROM orders\n)\nSELECT oid, cid, amount\nFROM r\nWHERE rnk = 1;",["oid","cid","amount"],[[101,1,500],[102,2,800],[104,3,1200]],"A window function cannot go in WHERE, so rank inside a CTE and filter outside. PARTITION BY restarts the ranking for each customer."],
+["Show each order with the amount of the previous order.",["C"],"SELECT oid, amount,\n  LAG(amount) OVER (ORDER BY oid) AS prev_amount\nFROM orders;",["oid","amount","prev_amount"],[[101,500,null],[102,800,500],[103,300,800],[104,1200,300]],"LAG looks at the previous row in the order you give. The first row has no previous row, so it shows NULL."],
+["Show each customer's smallest order.",["C"],"WITH tmp AS (\n  SELECT *,\n    RANK() OVER (PARTITION BY cid ORDER BY amount) AS rnk\n  FROM orders\n)\nSELECT oid, cid, amount\nFROM tmp\nWHERE rnk = 1;",["oid","cid","amount"],[[103,1,300],[102,2,800],[104,3,1200]],"Ranking smallest first gives rank 1 to the smallest order. Name the columns the question asks for, so the helper column rnk is not shown."],
+["Show the second-biggest order overall.",["C"],"WITH tmp AS (\n  SELECT *,\n    ROW_NUMBER() OVER (ORDER BY amount DESC) AS rn\n  FROM orders\n)\nSELECT oid, cid, amount\nFROM tmp\nWHERE rn = 2;",["oid","cid","amount"],[[102,2,800]],"ROW_NUMBER numbers the rows from the biggest amount down, so rn = 2 is the second biggest. Use RANK or DENSE_RANK if ties should count."],
+["Show each order with how much it differs from the previous order's amount.",["C"],"SELECT *,\n  amount - LAG(amount) OVER (ORDER BY oid) AS diff\nFROM orders\nORDER BY oid;",["oid","cid","amount","diff"],[[101,1,500,null],[102,2,800,300],[103,1,300,-500],[104,3,1200,900]],"The ORDER BY inside OVER only sets what LAG looks at. To control the order of the result, add ORDER BY at the end."],
+["Show each order with the customer's name and the order's rank within that customer by amount, biggest = 1.",["B","C"],"SELECT o.oid, o.cid, a.name, o.amount,\n  RANK() OVER (PARTITION BY a.cid ORDER BY o.amount DESC) AS rnk\nFROM customers a\nJOIN orders o ON a.cid = o.cid;",["oid","cid","name","amount","rnk"],[[101,1,"Ravi",500,1],[102,2,"Priya",800,1],[103,1,"Ravi",300,2],[104,3,"Kumar",1200,1]],"JOIN first, then the window function ranks inside each customer. Using b.* plus a.cid shows cid twice, so choose the columns by name."],
+["Show each customer's name and their share of total spending as a percentage.",["B","C"],"WITH tmp AS (\n  SELECT c.cid, c.name,\n    COALESCE(SUM(o.amount), 0) AS cust_tot\n  FROM customers c\n  LEFT JOIN orders o ON c.cid = o.cid\n  GROUP BY c.cid, c.name\n)\nSELECT cid, name,\n  ROUND(cust_tot * 100.0 / (SELECT SUM(amount) FROM orders), 2) AS share\nFROM tmp;",["cid","name","share"],[[1,"Ravi",28.57],[2,"Priya",28.57],[3,"Kumar",42.86],[4,"Divya",0]],"Share = customer total divided by the overall total, times 100. Multiply by 100.0 first, because dividing whole numbers gives 0 in some databases. LEFT JOIN keeps Divya at 0."],
+["For each class, show the class, the name of the student with the highest total score, and that total.",["E","F"],"WITH tmp AS (\n  SELECT s.sid, s.name, s.class,\n    SUM(m.score) AS total\n  FROM students s\n  JOIN marks m ON s.sid = m.sid\n  GROUP BY s.sid, s.name, s.class\n),\ntmp2 AS (\n  SELECT class, name, total,\n    RANK() OVER (PARTITION BY class ORDER BY total DESC) AS pos\n  FROM tmp\n)\nSELECT class, name, total\nFROM tmp2\nWHERE pos = 1;",["class","name","total"],[["10A","Arun",150],["10B","Bhavya",90]],"The first CTE totals each student, the second ranks students inside each class, and the last query keeps rank 1. RANK keeps ties, and students with no marks are not in the join."]
+]
+};
+function esc(v){return v===null?"NULL":String(v);}
+function tbl(cols,rows,cls){
+  var w=document.createElement("div");w.className="tw"+(cls?" "+cls:"");
+  var t=document.createElement("table");
+  var h=document.createElement("tr");
+  cols.forEach(function(c){var th=document.createElement("th");th.textContent=c;h.appendChild(th);});
+  t.appendChild(h);
+  rows.forEach(function(r){var tr=document.createElement("tr");
+    r.forEach(function(v){var td=document.createElement("td");td.textContent=esc(v);if(v===null)td.className="n";tr.appendChild(td);});
+    t.appendChild(tr);});
+  w.appendChild(t);return w;
+}
+var n=0;
+Object.keys(data).forEach(function(k){
+  n=0;
+  var sec=document.getElementById(k);
+  if(!data[k].length){var p=document.createElement("p");p.className="empty";p.textContent="Nothing here yet. Subqueries, CTEs and window functions will be added as you learn them.";sec.appendChild(p);return;}
+  data[k].forEach(function(r){
+    var d=document.createElement("div");d.className="entry";
+    var q=document.createElement("p");q.className="q";q.textContent=k.charAt(0).toUpperCase()+(++n)+". "+r[0];d.id=k.charAt(0)+"-"+n;q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
+    r[1].forEach(function(key){
+      var def=T[key];var n=document.createElement("p");n.className="tn";n.textContent=def.n;
+      d.appendChild(n);d.appendChild(tbl(def.c,def.r));
+    });
+    var c=document.createElement("pre");c.textContent=r[2];d.appendChild(c);
+    d.appendChild(tbl(r[3],r[4],"out"));
+    var e=document.createElement("p");e.className="e";e.textContent=r[5];d.appendChild(e);
+    sec.appendChild(d);
+  });
+});
+var mb=document.getElementById("menuBody"),menu=document.getElementById("menu"),btn=document.getElementById("mbtn"),up=document.getElementById("totop");
+Object.keys(data).forEach(function(k){
+  var total=data[k].length,name=k.charAt(0).toUpperCase()+k.slice(1);
+  var pill=document.querySelector('nav a[href="#'+k+'"]');
+  pill.textContent=name+" ("+total+")";
+  var h=document.createElement("p");h.className="mh";h.textContent=name+" ("+total+")";mb.appendChild(h);
+  var g=document.createElement("div");g.className="grid";
+  if(!total){g.textContent="No questions yet.";}
+  for(var i=1;i<=total;i++){var a=document.createElement("a");a.href="#"+k.charAt(0)+"-"+i;a.textContent=k.charAt(0).toUpperCase()+i+". "+data[k][i-1][0];g.appendChild(a);}
+  mb.appendChild(g);
+});
+btn.onclick=function(){menu.classList.toggle("open");};
+document.getElementById("msearch").oninput=function(){var v=this.value.toLowerCase();document.querySelectorAll("#menu .grid a").forEach(function(a){a.style.display=a.textContent.toLowerCase().indexOf(v)>-1?"block":"none";});};
+menu.onclick=function(e){var t=e.target;if(t.tagName==="A"){var el=document.getElementById(t.getAttribute("href").slice(1));if(el){el.classList.remove("closed");el.parentNode.classList.remove("closed");}menu.classList.remove("open");}else if(t===menu){menu.classList.remove("open");}};
+window.addEventListener("scroll",function(){up.classList.toggle("show",window.scrollY>400);});
+up.onclick=function(){window.scrollTo({top:0,behavior:"smooth"});};
+document.querySelectorAll("h2").forEach(function(h){h.onclick=function(){h.parentNode.classList.toggle("closed");};});
+document.querySelectorAll("nav a").forEach(function(a){a.addEventListener("click",function(){var s=document.getElementById(a.getAttribute("href").slice(1));if(s){s.classList.remove("closed");}});});
+document.getElementById("expAll").onclick=function(){document.querySelectorAll(".entry,section").forEach(function(x){x.classList.remove("closed");});};
+document.getElementById("colAll").onclick=function(){document.querySelectorAll(".entry").forEach(function(x){x.classList.add("closed");});};
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+var subjects=[
+  {name:"SQL",view:"sqlView",info:function(){var t=0;Object.keys(data).forEach(function(k){t+=data[k].length;});return t+" questions in 3 levels";}},
+  {name:"Python",view:"pyView",info:function(){return "Coming soon";}}
+];
+var views=["home","sqlView","pyView"];
+function show(id){views.forEach(function(v){document.getElementById(v).hidden=(v!==id);});menu.classList.remove("open");window.scrollTo(0,0);}
+var cards=document.getElementById("cards");
+subjects.forEach(function(s){
+  var b=document.createElement("button");b.className="card";
+  var t=document.createElement("b");t.textContent=s.name;
+  var i=document.createElement("span");i.textContent=s.info();
+  b.appendChild(t);b.appendChild(i);
+  b.onclick=function(){show(s.view);};
+  cards.appendChild(b);
+});
+["backSql","backPy"].forEach(function(id){document.getElementById(id).onclick=function(e){e.preventDefault();show("home");};});
+show("home");
+</script>
+</body>
+</html>
