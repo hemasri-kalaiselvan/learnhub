@@ -64,7 +64,7 @@ section.closed .entry,section.closed .empty{display:none}
 .entry.closed>*:not(.q){display:none}
 .entry.closed .q{margin-bottom:0}
 .ctl{display:flex;gap:10px;margin:0}
-.ctl button{font:14px system-ui,sans-serif;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+.ctl button{font:13px system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
 .ed{margin:0 0 12px}
 .sqlbox{display:block;width:100%;margin:0;padding:12px;background:var(--code);border:1px solid var(--line);border-radius:6px 6px 0 0;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);resize:vertical;white-space:pre;overflow-x:auto;tab-size:2}
 .edbar{display:flex;gap:8px;padding:6px;background:var(--code);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
@@ -72,6 +72,12 @@ section.closed .entry,section.closed .empty{display:none}
 .rsbtn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:7px 14px;font:14px system-ui,sans-serif;cursor:pointer}
 .runbtn:disabled{opacity:.6}
 .live{margin-top:8px}
+.ansbtn{display:none;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:16px;padding:7px 14px;font:14px system-ui,sans-serif;cursor:pointer}
+.practice .ansbtn{display:inline-block}
+.practice .entry:not(.reveal) .ans{display:none}
+.modelq{display:none}
+.practice .entry.reveal .modelq{display:block}
+#modeBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .err{color:#9b1c1c;font:14px system-ui,sans-serif;white-space:pre-wrap;margin:6px 0 12px}
 </style>
 <meta name="claude:search" content="LearnHub is a personal learning app with a home screen of subjects. SQL opens a notebook of practice questions with sample tables, queries, outputs and short explanations in Beginner, Intermediate and Advanced levels. Python is listed as coming soon. Light colors, works on phone and desktop.">
@@ -92,7 +98,7 @@ section.closed .entry,section.closed .empty{display:none}
 <h1><a href="#" id="backSql" class="back">&#8249; LearnHub</a> <span class="crumb">/ SQL</span></h1>
 <button id="mbtn" aria-label="Open question menu"><i></i></button>
 <nav><a href="#beginner">Beginner</a><a href="#intermediate">Intermediate</a><a href="#advanced">Advanced</a></nav>
-<div class="ctl"><button id="expAll">Expand all</button><button id="colAll">Collapse all</button></div>
+<div class="ctl"><button id="expAll">Expand all</button><button id="colAll">Collapse all</button><button id="modeBtn" title="Hide answers so you can try first">Practice</button></div>
 </header>
 <section id="beginner"><h2>Beginner</h2></section>
 <section id="intermediate"><h2>Intermediate</h2></section>
@@ -283,7 +289,9 @@ function runSql(q,keys,out,btn){
     out.innerHTML="";var p=document.createElement("p");p.className="err";p.textContent=e.message||String(e);out.appendChild(p);
   }).then(function(){btn.disabled=false;});
 }
-function editor(sql,keys){
+var mains=[];
+var practice=false;
+function editor(sql,keys,main){
   var w=document.createElement("div");w.className="ed";
   var ta=document.createElement("textarea");ta.className="sqlbox";ta.value=sql;ta.spellcheck=false;
   ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("autocorrect","off");ta.setAttribute("wrap","off");
@@ -296,6 +304,13 @@ function editor(sql,keys){
   run.onclick=function(){runSql(ta.value,keys,out,run);};
   rs.onclick=function(){ta.value=sql;rows();out.innerHTML="";};
   bar.appendChild(run);bar.appendChild(rs);
+  if(main){
+    ta.placeholder="Write your query here";
+    var ab=document.createElement("button");ab.className="ansbtn";ab.textContent="Show answer";
+    ab.onclick=function(){var en=w.closest(".entry");var on=en.classList.toggle("reveal");ab.textContent=on?"Hide answer":"Show answer";};
+    bar.appendChild(ab);
+    mains.push({ta:ta,sql:sql,rows:rows,out:out,ab:ab});
+  }
   w.appendChild(ta);w.appendChild(bar);w.appendChild(out);
   return w;
 }
@@ -375,11 +390,15 @@ Object.keys(data).forEach(function(k){
       var def=T[key];var n=document.createElement("p");n.className="tn";n.textContent=def.n;
       d.appendChild(n);d.appendChild(tbl(def.c,def.r));
     });
-    d.appendChild(editor(r[2],r[1]));
-    d.appendChild(tbl(r[3],r[4],"out"));
-    var e=document.createElement("p");e.className="e";e.textContent=r[5];d.appendChild(e);
+    d.appendChild(editor(r[2],r[1],true));
+    var mq=document.createElement("div");mq.className="modelq";
+    var mc=document.createElement("p");mc.className="tn";mc.textContent="Answer";
+    var mp=document.createElement("pre");mp.textContent=r[2];
+    mq.appendChild(mc);mq.appendChild(mp);d.appendChild(mq);
+    var oc=document.createElement("p");oc.className="tn ans";oc.textContent="Expected output";d.appendChild(oc);d.appendChild(tbl(r[3],r[4],"out ans"));
+    var e=document.createElement("p");e.className="e ans";e.textContent=r[5];d.appendChild(e);
     var al=alts[d.id];
-    if(al){var cap=document.createElement("p");cap.className="tn";cap.textContent="Other ways to write it";d.appendChild(cap);al.forEach(function(x){d.appendChild(editor(x,r[1]));});}
+    if(al){var cap=document.createElement("p");cap.className="tn ans";cap.textContent="Other ways to write it";d.appendChild(cap);al.forEach(function(x){var ae=editor(x,r[1]);ae.classList.add("ans");d.appendChild(ae);});}
     sec.appendChild(d);
   });
 });
@@ -420,6 +439,16 @@ subjects.forEach(function(s){
   cards.appendChild(b);
 });
 ["backSql","backPy"].forEach(function(id){document.getElementById(id).onclick=function(e){e.preventDefault();show("home");};});
+function applyMode(){
+  document.body.classList.toggle("practice",practice);
+  document.getElementById("modeBtn").classList.toggle("on",practice);
+  mains.forEach(function(m){m.ta.value=practice?"":m.sql;m.rows();m.out.innerHTML="";m.ab.textContent="Show answer";});
+  document.querySelectorAll(".entry.reveal").forEach(function(x){x.classList.remove("reveal");});
+  try{localStorage.setItem("lh-practice",practice?"1":"0");}catch(e){}
+}
+document.getElementById("modeBtn").onclick=function(){practice=!practice;applyMode();};
+try{practice=localStorage.getItem("lh-practice")==="1";}catch(e){}
+if(practice){applyMode();}
 show("home");
 </script>
 </body>
