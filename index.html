@@ -78,6 +78,12 @@ section.closed .entry,section.closed .empty{display:none}
 .modelq{display:none}
 .practice .entry.reveal .modelq{display:block}
 #modeBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pts{list-style:none;padding:0;margin:0 0 14px}
+.pts li{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.pts b{color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}
+.chip{background:var(--outbg);color:var(--accent);padding:6px 11px;border-radius:14px;font:14px system-ui,sans-serif}
+.arr{color:var(--soft)}
 .qa{border-top:1px solid var(--line);padding:10px 0}
 .qa summary{cursor:pointer;font-weight:bold}
 .qa p{margin:8px 0 0}
@@ -434,14 +440,16 @@ document.getElementById("colAll").onclick=function(){document.querySelectorAll("
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 var pbl=[
 {t:"Lesson 1: What Power BI is made of",
- notes:["Power BI has three parts. Desktop is free, runs on Windows only, and is where you build reports. The Service is the online site for publishing and sharing, and it needs a work or school account. The mobile apps are for viewing reports.","Every report follows 4 steps: get data, clean it with Power Query, model it by linking tables, then build visuals.","Desktop saves your report as a .pbix file. You can build and save without signing in."],
+ flow:["Get data","Clean","Model","Visuals"],
+ pts:[["Desktop","Build reports. Free. Windows only."],["Service","Online. Publish and share. Needs a work or school account."],["Mobile apps","View reports only."],["Power Query","Cleans messy data."],["Model","Links tables together."],[".pbix","Your saved report file."],["Sign-in","Not needed to build and save."]],
  qa:[["Where do you build reports with the full set of tools?","Power BI Desktop, installed on Windows.","The mobile apps only view reports, and the online service is for publishing and sharing."],
      ["What is the order of the Power BI workflow?","Get data, clean it, model it, build visuals.","You need data first, then clean it, then link the tables, and only then draw charts."],
      ["Which tool cleans and reshapes messy data?","Power Query.","DAX is the formula language for calculations, and slicers are filters on a report."],
      ["What file does Desktop save your report as?","A .pbix file.","You can reopen it later to keep editing."],
      ["Do you need to sign in to build and save a report in Desktop?","No.","You only need a work or school account to publish to the online service."]]},
 {t:"Lesson 2: Tables, rows, columns and data types",
- notes:["A table is made of rows and columns. A row is one record, like one order. A column is one field, like amount, and all its values share the same data type.","Common data types are whole number, decimal number, text, date and true/false. A wrong type gives wrong results. For example, numbers stored as text cannot be added up.","A fact table holds events, like orders or sales. A dimension table holds descriptions, like customers, products or dates.","Tables are linked by a shared key column, like cid. This is the same idea as a join in SQL."],
+ flow:["Fact table (orders)","key: cid","Dimension table (customers)"],
+ pts:[["Row","One record, like one order."],["Column","One field, like amount. Same data type in every row."],["Data types","Number, text, date, true/false."],["Wrong type","Wrong results. Numbers stored as text cannot be added."],["Fact table","Events: orders, sales."],["Dimension table","Descriptions: customers, products, dates."],["Key column","Links two tables, like cid. Same idea as an SQL JOIN."]],
  qa:[["What is a row in a table?","One record, for example one order.","Each row describes a single thing, such as one order or one customer."],
      ["What is a column?","One field, like amount, where every value has the same data type.","Columns describe the same attribute for every row."],
      ["Why do data types matter?","A wrong type gives wrong results. Numbers stored as text cannot be summed.","Power Query lets you change a column's type before you build visuals."],
@@ -454,7 +462,22 @@ function renderPb(){
     var d=document.createElement("div");d.className="entry";d.id="p-"+(i+1);
     var q=document.createElement("p");q.className="q";q.textContent=L.t;
     q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
-    L.notes.forEach(function(n){var p=document.createElement("p");p.textContent=n;d.appendChild(p);});
+    if(L.flow){
+      var f=document.createElement("div");f.className="flow";
+      L.flow.forEach(function(x,j){
+        if(j){var ar=document.createElement("span");ar.className="arr";ar.textContent="\u2192";f.appendChild(ar);}
+        var c=document.createElement("span");c.className="chip";c.textContent=x;f.appendChild(c);
+      });
+      d.appendChild(f);
+    }
+    var ul=document.createElement("ul");ul.className="pts";
+    L.pts.forEach(function(x){
+      var li=document.createElement("li");
+      var b=document.createElement("b");b.textContent=x[0];
+      li.appendChild(b);li.appendChild(document.createTextNode(" \u2014 "+x[1]));
+      ul.appendChild(li);
+    });
+    d.appendChild(ul);
     var cap=document.createElement("p");cap.className="tn";cap.textContent="Quiz (tap a question to see the answer)";d.appendChild(cap);
     L.qa.forEach(function(x){
       var dt=document.createElement("details");dt.className="qa";
