@@ -91,6 +91,13 @@ section.closed .entry,section.closed .empty{display:none}
 .sb p{margin:0}
 .sb .why{color:var(--accent);font-style:italic;font-size:16px;margin-top:6px}
 .chain{background:var(--outbg);border-radius:8px;padding:12px;margin:8px 0 14px;font:600 15px/1.5 system-ui,sans-serif;color:var(--accent)}
+.sh{font-weight:bold;color:var(--accent);margin:16px 0 4px}
+.outline{margin:0 0 6px;padding-left:22px}
+.outline>li{margin:8px 0}
+.outline ul{margin:3px 0 0;padding-left:20px}
+.outline li li,.qa li{margin:2px 0}
+.qa ul{margin:6px 0 0;padding-left:20px}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
 .qa{border-top:1px solid var(--line);padding:10px 0}
 .qa summary{cursor:pointer;font-weight:bold}
 .qa p{margin:8px 0 0}
@@ -447,60 +454,168 @@ document.getElementById("colAll").onclick=function(){document.querySelectorAll("
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 var pbl=[
 {t:"Lesson 1: What Power BI is made of",
- intro:"Ravi has a small shop. His sales sit in a messy Excel sheet. He wants to see which city sells the most, without counting by hand. Power BI turns a messy sheet into charts that update themselves.",
- steps:[
-  {h:"Get the data",x:"Ravi opens <b>Power BI Desktop</b> on his Windows laptop. It is the building app, and the phone app can only view. He points it to his Excel file. Power BI loads it as a <b>table</b>: each row is one order, and each column is one detail, like city or amount.",w:"But the data is messy, so he cleans it next."},
-  {h:"Clean it",x:"Some amounts are stored as text, and some cities are blank. In <b>Power Query</b>, the cleaning room, he turns amount into a number and removes the blanks.",w:"Clean first, because a chart built on wrong data gives wrong answers."},
-  {h:"Link the tables",x:"He has a second sheet with his customers. Orders only say <b>cid = 1</b>, and customers say <b>cid 1 = Ravi, Chennai</b>. He links the two through cid, like an SQL JOIN. This is called the <b>model</b>.",w:"Linked tables let one chart use details from both."},
-  {h:"Build the chart",x:"He drags <b>city</b> and <b>amount</b> onto the page and gets a bar chart.",w:"The chart is right because the data is clean and the tables are linked."},
-  {h:"Save and share",x:"He saves a <b>.pbix</b> file. To share online he uses the <b>Power BI Service</b>, which needs a work or school account. His team views it in the mobile app. Building and saving needs no sign-in."}
+ sections:[
+  {h:"Power BI has 3 parts",num:true,items:[
+    ["Desktop",["Free","Runs on Windows only","This is where you build reports"]],
+    ["Service",["The online site","Used for publishing and sharing reports","Needs a work or school account"]],
+    ["Mobile apps",["Used for viewing reports only"]]]},
+  {h:"Every report follows 4 steps",num:true,items:[
+    ["Get data",["Bring in data from Excel, CSV or a database"]],
+    ["Clean it",["Fix messy data using Power Query","Example: change numbers stored as text into real numbers"]],
+    ["Model it",["Link the tables together","Same idea as a join in SQL"]],
+    ["Build visuals",["Make charts, tables and filters (slicers)"]]]},
+  {h:"Saving your work",items:["Desktop saves your report as a .pbix file","You can build and save without signing in"]}
  ],
- chain:"messy sheet \u2192 clean it \u2192 link tables \u2192 chart",
- qa:[["Where do you build reports with the full set of tools?","Power BI Desktop, installed on Windows.","The mobile apps only view reports, and the online service is for publishing and sharing."],
-     ["What is the order of the Power BI workflow?","Get data, clean it, model it, build visuals.","You need data first, then clean it, then link the tables, and only then draw charts."],
-     ["Which tool cleans and reshapes messy data?","Power Query.","DAX is the formula language for calculations, and slicers are filters on a report."],
-     ["What file does Desktop save your report as?","A .pbix file.","You can reopen it later to keep editing."],
-     ["Do you need to sign in to build and save a report in Desktop?","No.","You only need a work or school account to publish to the online service."]]},
-{t:"Lesson 2: Inside a table",
- intro:"Back to Ravi. His Excel sheet is now a table in Power BI. Let's look inside it, using his orders.",
- steps:[
-  {h:"Rows and columns",x:"Each <b>row</b> is one order. Each <b>column</b> is one detail, like amount. Every value in a column is the same kind of data.",w:"That kind of data is called the data type."},
-  {h:"Data types",x:"The types are <b>number, text, date and true/false</b>. If amount is stored as text, Power BI cannot add it up, so his total comes out wrong. He fixes the type in Power Query.",w:"Right types first, then he can link his tables."},
-  {h:"Fact and dimension tables",x:"The <b>orders</b> table records what happened, so it is a <b>fact table</b>. The <b>customers</b> table describes who, so it is a <b>dimension table</b>. Products and dates are dimensions too.",w:"The two kinds of table need something to join them."},
-  {h:"The key column",x:"Orders and customers share a <b>key column</b>, cid. That shared column links them, like an SQL JOIN. In Power BI this link is called a <b>relationship</b>."}
+ qa:[["Where do you build reports with the full set of tools?",["Answer: Power BI Desktop, on Windows","Why: the mobile apps only view, and the Service only publishes and shares"]],
+     ["What is the order of the workflow?",["Answer: get data, clean it, model it, build visuals","Why: you need data first, then clean it, then link tables, then draw charts"]],
+     ["Which tool cleans messy data?",["Answer: Power Query","Why: DAX is for calculations, and slicers are filters on a report"]],
+     ["What file does Desktop save?",["Answer: a .pbix file","Why: you can reopen it later to keep editing"]],
+     ["Do you need to sign in to build and save?",["Answer: no","Why: you only need a work or school account to publish online"]]]},
+{t:"Lesson 2: Tables, rows, columns and data types",
+ sections:[
+  {h:"A table has",num:true,items:[
+    ["Rows",["One row is one record","Example: one order"]],
+    ["Columns",["One column is one field","Example: amount","Every value in a column has the same data type"]]]},
+  {h:"Data types",items:["Whole number, decimal number, text, date, true/false","Why it matters: a wrong type gives wrong results","Example: numbers stored as text cannot be added up"]},
+  {h:"Two kinds of tables",num:true,items:[
+    ["Fact table",["Holds events","Examples: orders, sales"]],
+    ["Dimension table",["Holds descriptions","Examples: customers, products, dates"]]]},
+  {h:"Linking tables",items:["Tables are linked by a shared key column, like cid","Same idea as a join in SQL"]}
  ],
- chain:"rows and columns \u2192 right data types \u2192 fact + dimension tables \u2192 linked by a key",
- qa:[["What is a row in a table?","One record, for example one order.","Each row describes a single thing, such as one order or one customer."],
-     ["What is a column?","One field, like amount, where every value has the same data type.","Columns describe the same attribute for every row."],
-     ["Why do data types matter?","A wrong type gives wrong results. Numbers stored as text cannot be summed.","Power Query lets you change a column's type before you build visuals."],
-     ["What is the difference between a fact table and a dimension table?","A fact table holds events like orders. A dimension table holds descriptions like customers or dates.","Facts are what happened. Dimensions say who, what and when."],
-     ["How do two tables get linked?","By a shared key column, such as cid in customers and orders.","This works like a JOIN in SQL. In Power BI it is called a relationship."]]}
+ qa:[["What is a row?",["Answer: one record, like one order"]],
+     ["What is a column?",["Answer: one field, like amount","Why: every value in it has the same data type"]],
+     ["Why do data types matter?",["Answer: a wrong type gives wrong results","Why: numbers stored as text cannot be summed"]],
+     ["Fact table or dimension table?",["Answer: a fact table holds events like orders, and a dimension table holds descriptions like customers"]],
+     ["How are two tables linked?",["Answer: by a shared key column, like cid","Why: same idea as a join in SQL"]]]},
+{t:"Lesson 3: Relationships between tables",
+ sections:[
+  {h:"What a relationship is",items:["Connects two tables through a shared column, like cid","Your linked tables together are called the model","Same idea as an SQL join, but you set it up once instead of in every query"]},
+  {h:"One-to-many",items:["One customer has many orders","Customers is the 'one' side","Orders is the 'many' side","The 'one' side's key must be unique, one row per cid"]},
+  {h:"How filters flow",items:["Filters go from the 'one' side to the 'many' side","Example: filter customers to Chennai, and orders shows only Chennai customers' orders"]},
+  {h:"Where you manage them",items:["In Model view, tables show as boxes joined by lines","Power BI may detect relationships automatically from matching column names","Always check that each line joins the right columns"]}
+ ],
+ qa:[["What does a relationship do?",["Answer: it connects two tables through a shared column"]],
+     ["Customers and orders: which is the 'one' side?",["Answer: customers","Why: one customer can have many orders"]],
+     ["Which key column must be unique?",["Answer: the one on the 'one' side, like customers' cid"]],
+     ["Filter customers to Chennai. What happens to orders?",["Answer: it shows only Chennai customers' orders","Why: filters flow from 'one' to 'many'"]],
+     ["Where do you see relationships?",["Answer: in Model view"]]]},
+{t:"Lesson 4: The Power Query Editor",
+ sections:[
+  {h:"What it is",items:["A separate window for cleaning data before you build visuals","Open it from the Home tab by choosing Transform data","Your original file is never changed"]},
+  {h:"Applied Steps",items:["Every change you make is recorded as a step, in the pane on the right","Steps run in order, from top to bottom","They run again automatically every time the data refreshes","You can rename, reorder or delete a step"]},
+  {h:"Common cleaning jobs",num:true,items:[
+    ["Fix data types",["Change numbers stored as text into real numbers"]],
+    ["Remove blanks and duplicates",["Use the Remove Rows menu"]],
+    ["Rename columns",["Clear names make reports easier to build"]],
+    ["Trim spaces",["'Chennai ' and 'Chennai' count as different values until you trim"]]]},
+  {h:"Finishing",items:["Close & Apply loads the cleaned data into your model","Most of this is clicking menus, with very little typing"]}
+ ],
+ qa:[["How do you open the Power Query Editor?",["Answer: Home tab, then Transform data"]],
+     ["Does cleaning change your original Excel file?",["Answer: no","Why: the steps are saved in your report, and the source file stays untouched"]],
+     ["What are Applied Steps?",["Answer: a list of every change you made, run in order","Why: they repeat automatically on every refresh"]],
+     ["Why trim spaces?",["Answer: 'Chennai ' and 'Chennai' would be counted as two different cities"]],
+     ["What does Close & Apply do?",["Answer: it loads the cleaned data into the model"]]]},
+{t:"Lesson 5: DAX measures",
+ sections:[
+  {h:"What DAX is",items:["Power BI's formula language","Used for calculations like totals, averages and counts","Looks a lot like Excel formulas"]},
+  {h:"Measures",items:["A measure is a calculation you write once and reuse in any chart","Create one from the Home tab with New measure",
+    ["Example",["`Total Sales = SUM(Orders[amount])`","`Total Sales` is the measure's name","`SUM` is the function","`Orders[amount]` means the amount column in the Orders table, written as Table[Column]"]]]},
+  {h:"Measures react to the chart",items:["Put Total Sales in a chart by city, and each bar recalculates for its own city","You don't write GROUP BY like in SQL, because the chart does the grouping","The same measure gives different answers in different charts"]},
+  {h:"Common functions",items:["`SUM` adds up a column","`AVERAGE` gives the average of a column","`MIN` and `MAX` give the smallest and largest values","`COUNTROWS` counts the rows in a table","`DISTINCTCOUNT` counts unique values"]},
+  {h:"Measure vs calculated column",num:true,items:[
+    ["Measure",["Calculated when a chart needs it","Changes with filters","Best for totals and averages"]],
+    ["Calculated column",["Calculated row by row when the data loads","Stored in the table","Best for a label on each row"]]]},
+  {h:"For your hand",items:["Formulas are short, and Power BI suggests names as you type","Voice typing works for them"]}
+ ],
+ qa:[["What is DAX?",["Answer: Power BI's formula language for calculations"]],
+     ["How do you create a measure?",["Answer: Home tab, then New measure"]],
+     ["In Total Sales = SUM(Orders[amount]), what is Orders[amount]?",["Answer: the amount column in the Orders table"]],
+     ["Why does one measure give different values in a chart by city?",["Answer: it recalculates for each city's filter","Why: the chart does the grouping, so you don't write GROUP BY"]],
+     ["Measure or calculated column?",["Answer: a measure is calculated on demand and changes with filters, while a calculated column is worked out row by row and stored"]]]},
+{t:"Lesson 6: Building your first visuals",
+ sections:[
+  {h:"The report view",num:true,items:[
+    ["Canvas",["The page where your visuals go"]],
+    ["Data pane",["Your tables and columns"]],
+    ["Visualizations pane",["The chart types","The boxes where you drop fields"]],
+    ["Filters pane",["Filters for one visual, one page or the whole report"]]]},
+  {h:"Building a chart",num:true,items:[
+    ["Click an empty space on the canvas",[]],
+    ["Choose a chart type in the Visualizations pane",[]],
+    ["Drag fields into the boxes",["A category, like city, goes on the X-axis","A number or measure, like Total Sales, goes on the Y-axis"]]]},
+  {h:"Which chart for which job",items:[
+    ["Column or bar chart",["Compares categories","Example: sales by city"]],
+    ["Line chart",["Shows change over time","Example: sales by month"]],
+    ["Card",["Shows one big number","Example: total sales"]],
+    ["Table",["Shows exact values"]],
+    ["Slicer",["A filter that readers click"]],
+    ["Pie or donut",["Shows parts of a whole","Use it only for a few slices"]]]},
+  {h:"Visuals talk to each other",items:["Click a bar, and the other visuals on the page filter to it","Click the same bar again to clear the filter"]},
+  {h:"Make it readable",items:["Use the paintbrush icon (Format your visual) for titles and colors","Keep one message per page"]},
+  {h:"For your hand",items:["Building visuals is mostly dragging and tapping, with very little typing","Ticking a field's checkbox in the Data pane also adds it to a chart"]}
+ ],
+ qa:[["Where do you drop fields to shape a chart?",["Answer: in the boxes of the Visualizations pane, like X-axis and Y-axis"]],
+     ["Which chart suits sales by city?",["Answer: a column or bar chart","Why: it compares categories"]],
+     ["Which chart suits sales over months?",["Answer: a line chart","Why: it shows change over time"]],
+     ["What happens when you click a bar?",["Answer: the other visuals on the page filter to that bar","Why: visuals on a page are linked, and clicking it again clears the filter"]],
+     ["What is a slicer?",["Answer: a filter that readers click on the report"]]]},
+{t:"Lesson 7: Slicers and filters",
+ sections:[
+  {h:"Slicers",items:["A slicer is a visual that readers click to filter the page","Example: a city slicer, pick Chennai and every visual shows only Chennai","Styles: list, dropdown, date slider, number range","Add one: choose Slicer in the Visualizations pane, then drag a field into it"]},
+  {h:"Why a slicer works across tables",items:["A slicer on customers' city also filters the orders numbers","This works because of the relationship from Lesson 3","The filter flows from the 'one' side to the 'many' side"]},
+  {h:"The Filters pane has 3 levels",num:true,items:[
+    ["Filters on this visual",["Affects one chart only"]],
+    ["Filters on this page",["Affects every visual on the page"]],
+    ["Filters on all pages",["Affects the whole report"]]]},
+  {h:"Filter types",items:[
+    ["Basic",["Tick the values you want to keep"]],
+    ["Advanced",["Use conditions, like contains or is greater than"]],
+    ["Top N",["Keep only the top few","Example: the top 3 cities by Total Sales"]]]},
+  {h:"Slicer or Filters pane?",num:true,items:[
+    ["Slicer",["Readers see it and click it","Good for choices you want readers to make"]],
+    ["Filters pane",["You set the rules","Good for fixed rules, like only this year"]]]},
+  {h:"Edit interactions",items:["By default, visuals on a page filter each other","To stop one visual from filtering another, select the visual and open Format, then Edit interactions","Then choose filter, highlight or none on the other visual"]},
+  {h:"For your hand",items:["Slicers and filters are mostly taps and ticks, with no typing"]}
+ ],
+ qa:[["What is a slicer?",["Answer: a visual that readers click to filter the page"]],
+     ["Why does a city slicer on customers also filter orders?",["Answer: because of the relationship between the tables","Why: filters flow from the 'one' side to the 'many' side"]],
+     ["What are the 3 levels in the Filters pane?",["Answer: this visual, this page and all pages"]],
+     ["Which filter type keeps only the top 3 cities by sales?",["Answer: Top N"]],
+     ["How do you stop one chart from filtering another?",["Answer: use Edit interactions in the Format tab, then choose none on the other visual"]]]}
 ];
+function rich(el,t){
+  t.split("`").forEach(function(part,i){
+    if(i%2){var c=document.createElement("code");c.textContent=part;el.appendChild(c);}
+    else if(part){el.appendChild(document.createTextNode(part));}
+  });
+}
 function renderPb(){
   var box=document.getElementById("pbBody");
+  function ul(items){
+    var u=document.createElement("ul");
+    items.forEach(function(x){var li=document.createElement("li");rich(li,x);u.appendChild(li);});
+    return u;
+  }
   pbl.forEach(function(L,i){
     var d=document.createElement("div");d.className="entry";d.id="p-"+(i+1);
     var q=document.createElement("p");q.className="q";q.textContent=L.t;
     q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
-    var intro=document.createElement("p");intro.className="intro";intro.textContent=L.intro;d.appendChild(intro);
-    L.steps.forEach(function(st,j){
-      var row=document.createElement("div");row.className="step";
-      var num=document.createElement("div");num.className="num";num.textContent=j+1;
-      var sb=document.createElement("div");sb.className="sb";
-      var h=document.createElement("h4");h.textContent=st.h;
-      var t=document.createElement("p");t.innerHTML=st.x;
-      sb.appendChild(h);sb.appendChild(t);
-      if(st.w){var w=document.createElement("p");w.className="why";w.textContent="\u21B3 "+st.w;sb.appendChild(w);}
-      row.appendChild(num);row.appendChild(sb);d.appendChild(row);
+    L.sections.forEach(function(sec){
+      var h=document.createElement("p");h.className="sh";h.textContent=sec.h;d.appendChild(h);
+      var list=document.createElement(sec.num?"ol":"ul");list.className="outline";
+      sec.items.forEach(function(it){
+        var li=document.createElement("li");
+        if(typeof it==="string"){rich(li,it);}
+        else{var b=document.createElement("b");b.textContent=it[0];li.appendChild(b);li.appendChild(ul(it[1]));}
+        list.appendChild(li);
+      });
+      d.appendChild(list);
     });
-    var ch=document.createElement("div");ch.className="chain";ch.textContent=L.chain;d.appendChild(ch);
     var cap=document.createElement("p");cap.className="tn";cap.textContent="Quiz (tap a question to see the answer)";d.appendChild(cap);
     L.qa.forEach(function(x){
       var dt=document.createElement("details");dt.className="qa";
       var sm=document.createElement("summary");sm.textContent=x[0];
-      var a=document.createElement("p");a.textContent=x[1];
-      var w=document.createElement("p");w.className="e";w.textContent=x[2];
-      dt.appendChild(sm);dt.appendChild(a);dt.appendChild(w);d.appendChild(dt);
+      dt.appendChild(sm);dt.appendChild(ul(x[1]));d.appendChild(dt);
     });
     box.appendChild(d);
   });
