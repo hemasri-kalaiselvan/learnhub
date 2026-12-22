@@ -84,6 +84,13 @@ section.closed .entry,section.closed .empty{display:none}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 12px}
 .chip{background:var(--outbg);color:var(--accent);padding:6px 11px;border-radius:14px;font:14px system-ui,sans-serif}
 .arr{color:var(--soft)}
+.intro{margin:0 0 16px}
+.step{display:flex;gap:12px;margin:0 0 18px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:600 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+.sb h4{margin:2px 0 4px;font-size:18px}
+.sb p{margin:0}
+.sb .why{color:var(--accent);font-style:italic;font-size:16px;margin-top:6px}
+.chain{background:var(--outbg);border-radius:8px;padding:12px;margin:8px 0 14px;font:600 15px/1.5 system-ui,sans-serif;color:var(--accent)}
 .qa{border-top:1px solid var(--line);padding:10px 0}
 .qa summary{cursor:pointer;font-weight:bold}
 .qa p{margin:8px 0 0}
@@ -440,16 +447,29 @@ document.getElementById("colAll").onclick=function(){document.querySelectorAll("
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 var pbl=[
 {t:"Lesson 1: What Power BI is made of",
- flow:["Get data","Clean","Model","Visuals"],
- pts:[["Desktop","Build reports. Free. Windows only."],["Service","Online. Publish and share. Needs a work or school account."],["Mobile apps","View reports only."],["Power Query","Cleans messy data."],["Model","Links tables together."],[".pbix","Your saved report file."],["Sign-in","Not needed to build and save."]],
+ intro:"Ravi has a small shop. His sales sit in a messy Excel sheet. He wants to see which city sells the most, without counting by hand. Power BI turns a messy sheet into charts that update themselves.",
+ steps:[
+  {h:"Get the data",x:"Ravi opens <b>Power BI Desktop</b> on his Windows laptop. It is the building app, and the phone app can only view. He points it to his Excel file. Power BI loads it as a <b>table</b>: each row is one order, and each column is one detail, like city or amount.",w:"But the data is messy, so he cleans it next."},
+  {h:"Clean it",x:"Some amounts are stored as text, and some cities are blank. In <b>Power Query</b>, the cleaning room, he turns amount into a number and removes the blanks.",w:"Clean first, because a chart built on wrong data gives wrong answers."},
+  {h:"Link the tables",x:"He has a second sheet with his customers. Orders only say <b>cid = 1</b>, and customers say <b>cid 1 = Ravi, Chennai</b>. He links the two through cid, like an SQL JOIN. This is called the <b>model</b>.",w:"Linked tables let one chart use details from both."},
+  {h:"Build the chart",x:"He drags <b>city</b> and <b>amount</b> onto the page and gets a bar chart.",w:"The chart is right because the data is clean and the tables are linked."},
+  {h:"Save and share",x:"He saves a <b>.pbix</b> file. To share online he uses the <b>Power BI Service</b>, which needs a work or school account. His team views it in the mobile app. Building and saving needs no sign-in."}
+ ],
+ chain:"messy sheet \u2192 clean it \u2192 link tables \u2192 chart",
  qa:[["Where do you build reports with the full set of tools?","Power BI Desktop, installed on Windows.","The mobile apps only view reports, and the online service is for publishing and sharing."],
      ["What is the order of the Power BI workflow?","Get data, clean it, model it, build visuals.","You need data first, then clean it, then link the tables, and only then draw charts."],
      ["Which tool cleans and reshapes messy data?","Power Query.","DAX is the formula language for calculations, and slicers are filters on a report."],
      ["What file does Desktop save your report as?","A .pbix file.","You can reopen it later to keep editing."],
      ["Do you need to sign in to build and save a report in Desktop?","No.","You only need a work or school account to publish to the online service."]]},
-{t:"Lesson 2: Tables, rows, columns and data types",
- flow:["Fact table (orders)","key: cid","Dimension table (customers)"],
- pts:[["Row","One record, like one order."],["Column","One field, like amount. Same data type in every row."],["Data types","Number, text, date, true/false."],["Wrong type","Wrong results. Numbers stored as text cannot be added."],["Fact table","Events: orders, sales."],["Dimension table","Descriptions: customers, products, dates."],["Key column","Links two tables, like cid. Same idea as an SQL JOIN."]],
+{t:"Lesson 2: Inside a table",
+ intro:"Back to Ravi. His Excel sheet is now a table in Power BI. Let's look inside it, using his orders.",
+ steps:[
+  {h:"Rows and columns",x:"Each <b>row</b> is one order. Each <b>column</b> is one detail, like amount. Every value in a column is the same kind of data.",w:"That kind of data is called the data type."},
+  {h:"Data types",x:"The types are <b>number, text, date and true/false</b>. If amount is stored as text, Power BI cannot add it up, so his total comes out wrong. He fixes the type in Power Query.",w:"Right types first, then he can link his tables."},
+  {h:"Fact and dimension tables",x:"The <b>orders</b> table records what happened, so it is a <b>fact table</b>. The <b>customers</b> table describes who, so it is a <b>dimension table</b>. Products and dates are dimensions too.",w:"The two kinds of table need something to join them."},
+  {h:"The key column",x:"Orders and customers share a <b>key column</b>, cid. That shared column links them, like an SQL JOIN. In Power BI this link is called a <b>relationship</b>."}
+ ],
+ chain:"rows and columns \u2192 right data types \u2192 fact + dimension tables \u2192 linked by a key",
  qa:[["What is a row in a table?","One record, for example one order.","Each row describes a single thing, such as one order or one customer."],
      ["What is a column?","One field, like amount, where every value has the same data type.","Columns describe the same attribute for every row."],
      ["Why do data types matter?","A wrong type gives wrong results. Numbers stored as text cannot be summed.","Power Query lets you change a column's type before you build visuals."],
@@ -462,22 +482,18 @@ function renderPb(){
     var d=document.createElement("div");d.className="entry";d.id="p-"+(i+1);
     var q=document.createElement("p");q.className="q";q.textContent=L.t;
     q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
-    if(L.flow){
-      var f=document.createElement("div");f.className="flow";
-      L.flow.forEach(function(x,j){
-        if(j){var ar=document.createElement("span");ar.className="arr";ar.textContent="\u2192";f.appendChild(ar);}
-        var c=document.createElement("span");c.className="chip";c.textContent=x;f.appendChild(c);
-      });
-      d.appendChild(f);
-    }
-    var ul=document.createElement("ul");ul.className="pts";
-    L.pts.forEach(function(x){
-      var li=document.createElement("li");
-      var b=document.createElement("b");b.textContent=x[0];
-      li.appendChild(b);li.appendChild(document.createTextNode(" \u2014 "+x[1]));
-      ul.appendChild(li);
+    var intro=document.createElement("p");intro.className="intro";intro.textContent=L.intro;d.appendChild(intro);
+    L.steps.forEach(function(st,j){
+      var row=document.createElement("div");row.className="step";
+      var num=document.createElement("div");num.className="num";num.textContent=j+1;
+      var sb=document.createElement("div");sb.className="sb";
+      var h=document.createElement("h4");h.textContent=st.h;
+      var t=document.createElement("p");t.innerHTML=st.x;
+      sb.appendChild(h);sb.appendChild(t);
+      if(st.w){var w=document.createElement("p");w.className="why";w.textContent="\u21B3 "+st.w;sb.appendChild(w);}
+      row.appendChild(num);row.appendChild(sb);d.appendChild(row);
     });
-    d.appendChild(ul);
+    var ch=document.createElement("div");ch.className="chain";ch.textContent=L.chain;d.appendChild(ch);
     var cap=document.createElement("p");cap.className="tn";cap.textContent="Quiz (tap a question to see the answer)";d.appendChild(cap);
     L.qa.forEach(function(x){
       var dt=document.createElement("details");dt.className="qa";
