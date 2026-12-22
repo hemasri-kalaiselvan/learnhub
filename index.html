@@ -78,6 +78,9 @@ section.closed .entry,section.closed .empty{display:none}
 .modelq{display:none}
 .practice .entry.reveal .modelq{display:block}
 #modeBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qa{border-top:1px solid var(--line);padding:10px 0}
+.qa summary{cursor:pointer;font-weight:bold}
+.qa p{margin:8px 0 0}
 .err{color:#9b1c1c;font:14px system-ui,sans-serif;white-space:pre-wrap;margin:6px 0 12px}
 </style>
 <meta name="claude:search" content="LearnHub is a personal learning app with a home screen of subjects. SQL opens a notebook of practice questions with sample tables, queries, outputs and short explanations in Beginner, Intermediate and Advanced levels. Python is listed as coming soon. Light colors, works on phone and desktop.">
@@ -109,6 +112,12 @@ section.closed .entry,section.closed .empty{display:none}
 <h1><a href="#" id="backPy" class="back">&#8249; LearnHub</a> <span class="crumb">/ Python</span></h1>
 </header>
 <p class="empty">Nothing here yet. Python lessons will be added as we learn.</p>
+</main>
+<main id="pbView" class="view" hidden>
+<header>
+<h1><a href="#" id="backPb" class="back">&#8249; LearnHub</a> <span class="crumb">/ Power BI</span></h1>
+</header>
+<div id="pbBody"></div>
 </main>
 <script>
 var T={
@@ -423,11 +432,47 @@ document.querySelectorAll("nav a").forEach(function(a){a.addEventListener("click
 document.getElementById("expAll").onclick=function(){document.querySelectorAll(".entry,section").forEach(function(x){x.classList.remove("closed");});};
 document.getElementById("colAll").onclick=function(){document.querySelectorAll(".entry").forEach(function(x){x.classList.add("closed");});};
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+var pbl=[
+{t:"Lesson 1: What Power BI is made of",
+ notes:["Power BI has three parts. Desktop is free, runs on Windows only, and is where you build reports. The Service is the online site for publishing and sharing, and it needs a work or school account. The mobile apps are for viewing reports.","Every report follows 4 steps: get data, clean it with Power Query, model it by linking tables, then build visuals.","Desktop saves your report as a .pbix file. You can build and save without signing in."],
+ qa:[["Where do you build reports with the full set of tools?","Power BI Desktop, installed on Windows.","The mobile apps only view reports, and the online service is for publishing and sharing."],
+     ["What is the order of the Power BI workflow?","Get data, clean it, model it, build visuals.","You need data first, then clean it, then link the tables, and only then draw charts."],
+     ["Which tool cleans and reshapes messy data?","Power Query.","DAX is the formula language for calculations, and slicers are filters on a report."],
+     ["What file does Desktop save your report as?","A .pbix file.","You can reopen it later to keep editing."],
+     ["Do you need to sign in to build and save a report in Desktop?","No.","You only need a work or school account to publish to the online service."]]},
+{t:"Lesson 2: Tables, rows, columns and data types",
+ notes:["A table is made of rows and columns. A row is one record, like one order. A column is one field, like amount, and all its values share the same data type.","Common data types are whole number, decimal number, text, date and true/false. A wrong type gives wrong results. For example, numbers stored as text cannot be added up.","A fact table holds events, like orders or sales. A dimension table holds descriptions, like customers, products or dates.","Tables are linked by a shared key column, like cid. This is the same idea as a join in SQL."],
+ qa:[["What is a row in a table?","One record, for example one order.","Each row describes a single thing, such as one order or one customer."],
+     ["What is a column?","One field, like amount, where every value has the same data type.","Columns describe the same attribute for every row."],
+     ["Why do data types matter?","A wrong type gives wrong results. Numbers stored as text cannot be summed.","Power Query lets you change a column's type before you build visuals."],
+     ["What is the difference between a fact table and a dimension table?","A fact table holds events like orders. A dimension table holds descriptions like customers or dates.","Facts are what happened. Dimensions say who, what and when."],
+     ["How do two tables get linked?","By a shared key column, such as cid in customers and orders.","This works like a JOIN in SQL. In Power BI it is called a relationship."]]}
+];
+function renderPb(){
+  var box=document.getElementById("pbBody");
+  pbl.forEach(function(L,i){
+    var d=document.createElement("div");d.className="entry";d.id="p-"+(i+1);
+    var q=document.createElement("p");q.className="q";q.textContent=L.t;
+    q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
+    L.notes.forEach(function(n){var p=document.createElement("p");p.textContent=n;d.appendChild(p);});
+    var cap=document.createElement("p");cap.className="tn";cap.textContent="Quiz (tap a question to see the answer)";d.appendChild(cap);
+    L.qa.forEach(function(x){
+      var dt=document.createElement("details");dt.className="qa";
+      var sm=document.createElement("summary");sm.textContent=x[0];
+      var a=document.createElement("p");a.textContent=x[1];
+      var w=document.createElement("p");w.className="e";w.textContent=x[2];
+      dt.appendChild(sm);dt.appendChild(a);dt.appendChild(w);d.appendChild(dt);
+    });
+    box.appendChild(d);
+  });
+}
+renderPb();
 var subjects=[
   {name:"SQL",view:"sqlView",info:function(){var t=0;Object.keys(data).forEach(function(k){t+=data[k].length;});return t+" questions in 3 levels";}},
+  {name:"Power BI",view:"pbView",info:function(){return pbl.length+" lessons";}},
   {name:"Python",view:"pyView",info:function(){return "Coming soon";}}
 ];
-var views=["home","sqlView","pyView"];
+var views=["home","sqlView","pbView","pyView"];
 function show(id){views.forEach(function(v){document.getElementById(v).hidden=(v!==id);});menu.classList.remove("open");window.scrollTo(0,0);}
 var cards=document.getElementById("cards");
 subjects.forEach(function(s){
@@ -438,7 +483,7 @@ subjects.forEach(function(s){
   b.onclick=function(){show(s.view);};
   cards.appendChild(b);
 });
-["backSql","backPy"].forEach(function(id){document.getElementById(id).onclick=function(e){e.preventDefault();show("home");};});
+["backSql","backPy","backPb"].forEach(function(id){document.getElementById(id).onclick=function(e){e.preventDefault();show("home");};});
 function applyMode(){
   document.body.classList.toggle("practice",practice);
   document.getElementById("modeBtn").classList.toggle("on",practice);
