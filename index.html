@@ -65,6 +65,14 @@ section.closed .entry,section.closed .empty{display:none}
 .entry.closed .q{margin-bottom:0}
 .ctl{display:flex;gap:10px;margin:0}
 .ctl button{font:14px system-ui,sans-serif;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer}
+.ed{margin:0 0 12px}
+.sqlbox{display:block;width:100%;margin:0;padding:12px;background:var(--code);border:1px solid var(--line);border-radius:6px 6px 0 0;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);resize:vertical;white-space:pre;overflow-x:auto;tab-size:2}
+.edbar{display:flex;gap:8px;padding:6px;background:var(--code);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.runbtn{background:var(--accent);color:#fff;border:0;border-radius:16px;padding:7px 18px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.rsbtn{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:7px 14px;font:14px system-ui,sans-serif;cursor:pointer}
+.runbtn:disabled{opacity:.6}
+.live{margin-top:8px}
+.err{color:#9b1c1c;font:14px system-ui,sans-serif;white-space:pre-wrap;margin:6px 0 12px}
 </style>
 <meta name="claude:search" content="LearnHub is a personal learning app with a home screen of subjects. SQL opens a notebook of practice questions with sample tables, queries, outputs and short explanations in Beginner, Intermediate and Advanced levels. Python is listed as coming soon. Light colors, works on phone and desktop.">
 <meta name="theme-color" content="#fbfaf7">
@@ -107,7 +115,8 @@ E:{n:"students",c:["sid","name","class"],r:[[1,"Arun","10A"],[2,"Bhavya","10B"],
 F:{n:"marks",c:["sid","subject","score"],r:[[1,"Maths",80],[1,"Science",70],[2,"Maths",90],[3,"Maths",60],[3,"Science",65],[4,"Science",85]]},
 G:{n:"class_a",c:["name"],r:[["Arun"],["Bhavya"],["Charan"]]},
 H:{n:"class_b",c:["name"],r:[["Charan"],["Deepa"],["Esha"]]},
-I:{n:"employees",c:["eid","name","manager_id"],r:[[1,"Asha",null],[2,"Bala",1],[3,"Chitra",1],[4,"Dev",2]]}
+I:{n:"employees",c:["eid","name","manager_id"],r:[[1,"Asha",null],[2,"Bala",1],[3,"Chitra",1],[4,"Dev",2]]},
+P:{n:"products",c:["pid","name","price"],r:[[1,"Pen",10],[2,"Book",50],[3,"Bag",300]]}
 };
 var data={
 beginner:[
@@ -172,7 +181,13 @@ intermediate:[
 ["Show all names in either class, with no repeats, sorted A to Z.",["G","H"],"SELECT name FROM class_a\nUNION\nSELECT name FROM class_b\nORDER BY name;",["name"],[["Arun"],["Bhavya"],["Charan"],["Deepa"],["Esha"]],"ORDER BY goes once, at the very end, and sorts the combined result."],
 ["Show the names that are in both classes.",["G","H"],"SELECT name\nFROM class_a\nWHERE name IN (SELECT name FROM class_b);",["name"],[["Charan"]],"IN keeps the names from class_a that also appear in the list from class_b. INTERSECT does the same job in many databases."],
 ["Count how many different names there are across both classes.",["G","H"],"SELECT COUNT(*) AS different_names\nFROM (\n  SELECT name FROM class_a\n  UNION\n  SELECT name FROM class_b\n) a;",["different_names"],[[5]],"UNION already removes repeats, so DISTINCT is not needed. With UNION ALL you would need it."],
-["Show each employee with their manager's name, including employees who have no manager.",["I"],"SELECT e.name AS employee,\n  m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.eid;",["employee","manager"],[["Asha",null],["Bala","Asha"],["Chitra","Asha"],["Dev","Bala"]],"A self join joins a table to itself, using two different aliases: e for the employee and m for the manager. LEFT JOIN keeps Asha, who has no manager."]
+["Show each employee with their manager's name, including employees who have no manager.",["I"],"SELECT e.name AS employee,\n  m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.eid;",["employee","manager"],[["Asha",null],["Bala","Asha"],["Chitra","Asha"],["Dev","Bala"]],"A self join joins a table to itself, using two different aliases: e for the employee and m for the manager. LEFT JOIN keeps Asha, who has no manager."],
+["Show only the employees who have a manager, with the manager's name.",["I"],"SELECT e.name AS employee,\n  m.name AS manager\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.eid;",["employee","manager"],[["Bala","Asha"],["Chitra","Asha"],["Dev","Bala"]],"A plain JOIN keeps only employees whose manager_id matches a manager, so Asha (NULL) drops out. A LEFT JOIN with IS NOT NULL gives the same result."],
+["Show the names of people who manage at least one person, with no repeats.",["I"],"SELECT DISTINCT m.name AS manager\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.eid;",["manager"],[["Asha"],["Bala"]],"Keep the roles fixed: e is the employee and m is the manager. Any name that appears as m has someone reporting to them. DISTINCT removes Asha's second appearance."],
+["Show each manager's name and how many people report to them.",["I"],"SELECT m.name AS manager,\n  COUNT(e.eid) AS reports\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.eid\nGROUP BY m.eid, m.name;",["manager","reports"],[["Asha",2],["Bala",1]],"Group by the manager (m) and count the employees (e). Swapping the two aliases counts each person's own boss instead, which gives 1 for everyone."],
+["Add a product: pid 4, name Ruler, price 15.",["P"],"INSERT INTO products (pid, name, price)\nVALUES (4, 'Ruler', 15);",["pid","name","price"],[[1,"Pen",10],[2,"Book",50],[3,"Bag",300],[4,"Ruler",15]],"INSERT adds a new row. List the columns first, then the values in the same order. The output shows the table after the change."],
+["Increase the price of the Pen by 5.",["P"],"UPDATE products\nSET price = price + 5\nWHERE name = 'Pen';",["pid","name","price"],[[1,"Pen",15],[2,"Book",50],[3,"Bag",300]],"UPDATE changes existing rows. Without WHERE it would change every row, so always check the WHERE first."],
+["Delete the products that cost more than 200.",["P"],"DELETE FROM products\nWHERE price > 200;",["pid","name","price"],[[1,"Pen",10],[2,"Book",50]],"DELETE removes rows. Run a SELECT with the same WHERE first to see exactly which rows will go, because a delete cannot be undone."]
 ],
 advanced:[
 ["Show each order with the average order amount next to it on every row.",["C"],"SELECT *, AVG(amount) OVER () AS average\nFROM orders;",["oid","cid","amount","average"],[[101,1,500,700],[102,2,800,700],[103,1,300,700],[104,3,1200,700]],"OVER () makes AVG a window function. Unlike GROUP BY, it keeps every row and repeats the average on each one."],
@@ -203,6 +218,151 @@ function tbl(cols,rows,cls){
     t.appendChild(tr);});
   w.appendChild(t);return w;
 }
+var SQLJS="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/";
+var sqlP=null;
+function loadSql(){
+  if(sqlP){return sqlP;}
+  sqlP=new Promise(function(res,rej){
+    var sc=document.createElement("script");
+    sc.src=SQLJS+"sql-wasm.js";
+    sc.onload=function(){initSqlJs({locateFile:function(f){return SQLJS+f;}}).then(res,rej);};
+    sc.onerror=function(){sqlP=null;rej(new Error("Could not load the SQL engine. Check your internet connection and try again."));};
+    document.head.appendChild(sc);
+  });
+  return sqlP;
+}
+function sqlType(v){return typeof v==="number"?(v%1?"REAL":"INTEGER"):"TEXT";}
+function cc(a){var o="";for(var i=0;i<a.length;i++){if(a[i]!==null){o+=a[i];}}return o;}
+function cw(a){var o=[];for(var i=1;i<a.length;i++){if(a[i]!==null){o.push(a[i]);}}return a[0]===null?null:o.join(a[0]);}
+function addFns(db){
+  db.create_function("len",function(s){return s===null?null:String(s).length;});
+  db.create_function("left",function(s,n){return s===null?null:String(s).slice(0,Math.max(0,n));});
+  db.create_function("right",function(s,n){return s===null?null:(n<=0?"":String(s).slice(-n));});
+  db.create_function("if",function(c,a,b){return c?a:b;});
+  db.create_function("concat",function(a,b){return cc(arguments);});
+  db.create_function("concat",function(a,b,c){return cc(arguments);});
+  db.create_function("concat",function(a,b,c,d){return cc(arguments);});
+  db.create_function("concat_ws",function(s,a,b){return cw(arguments);});
+  db.create_function("concat_ws",function(s,a,b,c){return cw(arguments);});
+}
+function buildDb(SQL,keys){
+  var db=new SQL.Database();addFns(db);
+  keys.forEach(function(k){
+    var t=T[k];
+    var cols=t.c.map(function(c,i){var v=null;for(var j=0;j<t.r.length;j++){if(t.r[j][i]!==null){v=t.r[j][i];break;}}return c+" "+sqlType(v);});
+    db.run("CREATE TABLE "+t.n+" ("+cols.join(", ")+")");
+    t.r.forEach(function(r){db.run("INSERT INTO "+t.n+" VALUES ("+r.map(function(){return "?";}).join(",")+")",r);});
+  });
+  return db;
+}
+function fixSql(q){
+  var top=null;
+  q=q.replace(/SELECT\s+TOP\s+(\d+)\s+/i,function(m,n){top=n;return "SELECT ";});
+  if(top){var i=q.indexOf(";");q=(i<0)?q+" LIMIT "+top:q.slice(0,i)+" LIMIT "+top+q.slice(i);}
+  return q.replace(/FETCH\s+FIRST\s+(\d+)\s+ROWS?\s+ONLY/gi,"LIMIT $1");
+}
+function runSql(q,keys,out,btn){
+  out.innerHTML="";
+  var note=document.createElement("p");note.className="tn";note.textContent="Running...";out.appendChild(note);
+  btn.disabled=true;
+  loadSql().then(function(SQL){
+    var db=buildDb(SQL,keys),res=[],msg="Your result",err=null;
+    try{
+      res=db.exec(fixSql(q));
+      if(!res.length){
+        if(/^\s*(select|with)\b/i.test(q.replace(/--.*$/gm,""))){msg="No rows returned";}
+        else{res=db.exec("SELECT * FROM "+T[keys[0]].n);msg="Done. The table after your change";}
+      }
+    }catch(e){err=e.message||String(e);}
+    db.close();
+    out.innerHTML="";
+    if(err){var p=document.createElement("p");p.className="err";p.textContent=err;out.appendChild(p);return;}
+    var cap=document.createElement("p");cap.className="tn";cap.textContent=msg;out.appendChild(cap);
+    res.forEach(function(r){out.appendChild(tbl(r.columns,r.values,"out"));});
+  }).catch(function(e){
+    out.innerHTML="";var p=document.createElement("p");p.className="err";p.textContent=e.message||String(e);out.appendChild(p);
+  }).then(function(){btn.disabled=false;});
+}
+function editor(sql,keys){
+  var w=document.createElement("div");w.className="ed";
+  var ta=document.createElement("textarea");ta.className="sqlbox";ta.value=sql;ta.spellcheck=false;
+  ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("autocorrect","off");ta.setAttribute("wrap","off");
+  function rows(){ta.rows=Math.max(2,ta.value.split("\n").length);}
+  rows();ta.oninput=rows;
+  var bar=document.createElement("div");bar.className="edbar";
+  var run=document.createElement("button");run.className="runbtn";run.textContent="\u25B6 Run";
+  var rs=document.createElement("button");rs.className="rsbtn";rs.textContent="\u21BA Reset";
+  var out=document.createElement("div");out.className="live";
+  run.onclick=function(){runSql(ta.value,keys,out,run);};
+  rs.onclick=function(){ta.value=sql;rows();out.innerHTML="";};
+  bar.appendChild(run);bar.appendChild(rs);
+  w.appendChild(ta);w.appendChild(bar);w.appendChild(out);
+  return w;
+}
+var alts={
+"b-2":["SELECT customer, amount\nFROM orders\nWHERE amount = (SELECT MAX(amount) FROM orders);  -- keeps ties","SELECT TOP 1 customer, amount\nFROM orders\nORDER BY amount DESC;  -- SQL Server","SELECT customer, amount\nFROM orders\nORDER BY amount DESC\nFETCH FIRST 1 ROW ONLY;  -- Postgres, Oracle"],
+"b-3":["SELECT * FROM customers\nWHERE city = 'Madurai' OR city = 'Salem';"],
+"b-4":["SELECT * FROM customers\nWHERE RIGHT(name, 1) = 'i';  -- MySQL, SQL Server, Postgres","SELECT * FROM customers\nWHERE SUBSTR(name, -1) = 'i';  -- MySQL, SQLite, Oracle"],
+"b-5":["SELECT city\nFROM customers\nGROUP BY city\nORDER BY city;"],
+"b-6":["SELECT * FROM orders WHERE amount > 400\nUNION\nSELECT * FROM orders WHERE cid = 3;"],
+"b-7":["SELECT * FROM orders\nWHERE amount >= 300 AND amount <= 800;"],
+"b-8":["SELECT TOP 3 * FROM orders\nORDER BY amount;  -- SQL Server","SELECT * FROM orders\nORDER BY amount\nFETCH FIRST 3 ROWS ONLY;  -- Postgres, Oracle"],
+"b-9":["SELECT * FROM customers\nWHERE city IS NULL OR city = '';  -- also catches empty text"],
+"b-10":["SELECT * FROM customers\nWHERE city = 'Chennai' OR city = 'Salem';"],
+"b-11":["SELECT * FROM customers\nWHERE LEFT(name, 1) = 'D';  -- MySQL, SQL Server, Postgres","SELECT * FROM customers\nWHERE SUBSTR(name, 1, 1) = 'D';"],
+"b-13":["SELECT * FROM orders\nWHERE amount >= 500 AND amount <= 1000;"],
+"b-14":["SELECT TOP 2 * FROM orders\nORDER BY amount DESC;  -- SQL Server","SELECT * FROM orders\nORDER BY amount DESC\nFETCH FIRST 2 ROWS ONLY;  -- Postgres, Oracle"],
+"i-2":["SELECT *\nFROM (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n) t\nWHERE total > 700;"],
+"i-4":["SELECT o.*, c.name\nFROM orders o\nINNER JOIN customers c ON o.cid = c.cid;","SELECT o.*, c.name\nFROM orders o, customers c\nWHERE o.cid = c.cid;  -- old style, avoid in new work"],
+"i-5":["SELECT city, SUM(amount) AS total\nFROM orders\nJOIN customers USING (cid)\nGROUP BY city;  -- MySQL, Postgres, SQLite"],
+"i-6":["SELECT name  -- names only\nFROM customers\nWHERE cid IN (\n  SELECT cid FROM orders\n  GROUP BY cid\n  HAVING COUNT(*) > 1\n);"],
+"i-7":["SELECT c.name,\n  COALESCE((SELECT SUM(o.amount) FROM orders o WHERE o.cid = c.cid), 0) AS total\nFROM customers c;"],
+"i-9":["SELECT COUNT(*) AS customers\nFROM (SELECT DISTINCT cid FROM orders) t;"],
+"i-11":["SELECT cid\nFROM (\n  SELECT cid, AVG(amount) AS avg_amount\n  FROM orders\n  GROUP BY cid\n) t\nWHERE avg_amount > 600;"],
+"i-12":["SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.cid = c.cid\n);","SELECT name FROM customers\nWHERE cid NOT IN (SELECT cid FROM orders);"],
+"i-13":["SELECT c.name\nFROM customers c\nLEFT JOIN orders o ON c.cid = o.cid\nWHERE o.cid IS NULL;","SELECT c.name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.cid = c.cid\n);"],
+"i-14":["SELECT c.name,\n  (SELECT COUNT(*) FROM orders o WHERE o.cid = c.cid) AS num_orders\nFROM customers c;"],
+"i-15":["WITH t AS (\n  SELECT cid, SUM(amount) AS total_spent\n  FROM orders\n  GROUP BY cid\n)\nSELECT c.name, t.total_spent\nFROM customers c\nJOIN t ON c.cid = t.cid\nWHERE t.total_spent > 700;"],
+"i-16":["SELECT *, IF(amount >= 800, 'Big', 'Small') AS size\nFROM orders;  -- MySQL","SELECT *, IIF(amount >= 800, 'Big', 'Small') AS size\nFROM orders;  -- SQL Server, SQLite"],
+"i-17":["SELECT\n  COUNT(CASE WHEN amount >= 800 THEN 1 END) AS big,\n  COUNT(CASE WHEN amount < 800 THEN 1 END) AS small\nFROM orders;","SELECT\n  COUNT(*) FILTER (WHERE amount >= 800) AS big,\n  COUNT(*) FILTER (WHERE amount < 800) AS small\nFROM orders;  -- Postgres, SQLite"],
+"i-18":["SELECT cid, tot,\n  CASE WHEN tot > 1000 THEN 'VIP' ELSE 'Regular' END AS type\nFROM (SELECT cid, SUM(amount) AS tot FROM orders GROUP BY cid) a;"],
+"i-22":["SELECT\n  COUNT(CASE WHEN amount >= 500 THEN 1 END) AS big_orders,\n  COUNT(CASE WHEN amount < 500 THEN 1 END) AS small_orders\nFROM orders;"],
+"i-23":["SELECT oid, cid, amount\nFROM (\n  SELECT *, AVG(amount) OVER () AS avg_amt FROM orders\n) t\nWHERE amount > avg_amt;","SELECT o.*\nFROM orders o\nCROSS JOIN (SELECT AVG(amount) AS a FROM orders) x\nWHERE o.amount > x.a;"],
+"i-24":["SELECT cid, SUM(amount) AS tot\nFROM orders\nGROUP BY cid\nHAVING SUM(amount) > 700;"],
+"i-25":["SELECT oid, cid, amount\nFROM (\n  SELECT *, AVG(amount) OVER () AS avg_amt FROM orders\n) t\nWHERE amount < avg_amt;"],
+"i-26":["WITH tmp AS (\n  SELECT cid, SUM(amount) AS total FROM orders GROUP BY cid\n)\nSELECT cid\nFROM (SELECT cid, total, AVG(total) OVER () AS avg_t FROM tmp) t\nWHERE total > avg_t;"],
+"i-27":["SELECT cid, SUM(amount) AS total\nFROM orders\nGROUP BY cid\nORDER BY total DESC\nLIMIT 1;  -- one row only, even on ties","WITH tmp AS (\n  SELECT cid, SUM(amount) AS total FROM orders GROUP BY cid\n)\nSELECT cid, total\nFROM (SELECT *, RANK() OVER (ORDER BY total DESC) AS rnk FROM tmp) t\nWHERE rnk = 1;"],
+"i-29":["SELECT c.city, SUM(o.amount) AS total\nFROM customers c\nJOIN orders o ON c.cid = o.cid\nGROUP BY c.city\nORDER BY total DESC\nLIMIT 1;  -- one row only, even on ties"],
+"i-30":["SELECT *,\n  CASE WHEN amount > AVG(amount) OVER () THEN 'Above average'\n       ELSE 'Not above average' END AS status\nFROM orders;"],
+"i-33":["SELECT name FROM students\nWHERE sid NOT IN (SELECT sid FROM marks);","SELECT s.name\nFROM students s\nWHERE NOT EXISTS (\n  SELECT 1 FROM marks m WHERE m.sid = s.sid\n);"],
+"i-34":["SELECT sid, subject, score\nFROM (\n  SELECT *, AVG(score) OVER () AS avg_score FROM marks\n) t\nWHERE score > avg_score;"],
+"i-35":["SELECT name, UPPER(city) AS city_upper,\n  LEN(name) AS name_length\nFROM customers;  -- SQL Server"],
+"i-36":["SELECT name || ' from ' || city AS info\nFROM customers;  -- Postgres, SQLite, Oracle","SELECT CONCAT_WS(' from ', name, city) AS info\nFROM customers;  -- MySQL, Postgres, SQL Server"],
+"i-37":["SELECT name, LEFT(name, 3) AS short_name\nFROM customers;  -- MySQL, SQL Server, Postgres","SELECT name, SUBSTR(name, 1, 3) AS short_name\nFROM customers;"],
+"i-38":["SELECT LOWER(name) AS lower_name,\n  LEN(name) AS name_length\nFROM customers;  -- SQL Server"],
+"i-39":["SELECT name || ' - ' || city AS info\nFROM customers;  -- Postgres, SQLite, Oracle","SELECT CONCAT_WS(' - ', name, city) AS info\nFROM customers;"],
+"i-40":["SELECT name, RIGHT(name, 1) AS last_letter\nFROM customers;  -- MySQL, SQL Server, Postgres","SELECT name, SUBSTR(name, -1) AS last_letter\nFROM customers;  -- MySQL, SQLite, Oracle"],
+"i-43":["SELECT name\nFROM (\n  SELECT name FROM class_a\n  UNION\n  SELECT name FROM class_b\n) t\nORDER BY name;"],
+"i-44":["SELECT name FROM class_a\nINTERSECT\nSELECT name FROM class_b;  -- older MySQL lacks it","SELECT a.name\nFROM class_a a\nJOIN class_b b ON a.name = b.name;","SELECT a.name\nFROM class_a a\nWHERE EXISTS (SELECT 1 FROM class_b b WHERE b.name = a.name);"],
+"i-45":["SELECT COUNT(DISTINCT name) AS different_names\nFROM (\n  SELECT name FROM class_a\n  UNION ALL\n  SELECT name FROM class_b\n) t;"],
+"i-46":["SELECT e.name AS employee,\n  (SELECT m.name FROM employees m WHERE m.eid = e.manager_id) AS manager\nFROM employees e;"],
+"i-47":["SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.eid\nWHERE e.manager_id IS NOT NULL;"],
+"i-48":["SELECT name\nFROM employees\nWHERE eid IN (SELECT manager_id FROM employees);","SELECT m.name\nFROM employees m\nWHERE EXISTS (SELECT 1 FROM employees e WHERE e.manager_id = m.eid);"],
+"i-49":["SELECT m.name AS manager,\n  (SELECT COUNT(*) FROM employees e WHERE e.manager_id = m.eid) AS reports\nFROM employees m\nWHERE m.eid IN (SELECT manager_id FROM employees);"],
+"i-50":["INSERT INTO products\nVALUES (4, 'Ruler', 15);  -- values must match every column in order"],
+"i-51":["UPDATE products\nSET price = 15\nWHERE pid = 1;  -- by key, safer than by name","UPDATE products\nSET price = price + 5\nWHERE pid = 1;"],
+"i-52":["DELETE FROM products\nWHERE pid = 3;  -- by key, safer when you know the id"],
+"a-1":["SELECT *,\n  (SELECT AVG(amount) FROM orders) AS average\nFROM orders;","SELECT o.*, x.average\nFROM orders o\nCROSS JOIN (SELECT AVG(amount) AS average FROM orders) x;"],
+"a-2":["SELECT *,\n  RANK() OVER (ORDER BY amount) AS rn\nFROM orders;  -- same here, but ties share a number"],
+"a-3":["SELECT o.*, t.total\nFROM orders o\nJOIN (\n  SELECT cid, SUM(amount) AS total FROM orders GROUP BY cid\n) t ON o.cid = t.cid;"],
+"a-6":["SELECT a.oid, a.cid, a.amount, SUM(b.amount) AS running\nFROM orders a\nJOIN orders b ON b.oid <= a.oid\nGROUP BY a.oid, a.cid, a.amount\nORDER BY a.oid;"],
+"a-7":["SELECT o.oid, o.cid, o.amount\nFROM orders o\nJOIN (\n  SELECT cid, MAX(amount) AS m FROM orders GROUP BY cid\n) t ON o.cid = t.cid AND o.amount = t.m;"],
+"a-8":["SELECT a.oid, a.amount, b.amount AS prev_amount\nFROM orders a\nLEFT JOIN orders b ON b.oid = a.oid - 1;  -- only works if ids are consecutive"],
+"a-9":["SELECT o.oid, o.cid, o.amount\nFROM orders o\nJOIN (\n  SELECT cid, MIN(amount) AS m FROM orders GROUP BY cid\n) t ON o.cid = t.cid AND o.amount = t.m;"],
+"a-10":["SELECT oid, cid, amount\nFROM orders\nORDER BY amount DESC\nLIMIT 1 OFFSET 1;","SELECT * FROM orders\nWHERE amount = (\n  SELECT MAX(amount) FROM orders\n  WHERE amount < (SELECT MAX(amount) FROM orders)\n);"],
+"a-13":["SELECT c.name,\n  ROUND(COALESCE(SUM(o.amount), 0) * 100.0 / SUM(SUM(o.amount)) OVER (), 2) AS share\nFROM customers c\nLEFT JOIN orders o ON c.cid = o.cid\nGROUP BY c.cid, c.name;"],
+"a-14":["WITH tmp AS (\n  SELECT s.class, s.name, SUM(m.score) AS total\n  FROM students s JOIN marks m ON s.sid = m.sid\n  GROUP BY s.sid, s.name, s.class\n)\nSELECT class, name, total\nFROM tmp t\nWHERE total = (SELECT MAX(total) FROM tmp x WHERE x.class = t.class);"]
+};
 var n=0;
 Object.keys(data).forEach(function(k){
   n=0;
@@ -215,9 +375,11 @@ Object.keys(data).forEach(function(k){
       var def=T[key];var n=document.createElement("p");n.className="tn";n.textContent=def.n;
       d.appendChild(n);d.appendChild(tbl(def.c,def.r));
     });
-    var c=document.createElement("pre");c.textContent=r[2];d.appendChild(c);
+    d.appendChild(editor(r[2],r[1]));
     d.appendChild(tbl(r[3],r[4],"out"));
     var e=document.createElement("p");e.className="e";e.textContent=r[5];d.appendChild(e);
+    var al=alts[d.id];
+    if(al){var cap=document.createElement("p");cap.className="tn";cap.textContent="Other ways to write it";d.appendChild(cap);al.forEach(function(x){d.appendChild(editor(x,r[1]));});}
     sec.appendChild(d);
   });
 });
