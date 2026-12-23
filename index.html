@@ -77,7 +77,7 @@ section.closed .entry,section.closed .empty{display:none}
 .practice .entry:not(.reveal) .ans{display:none}
 .modelq{display:none}
 .practice .entry.reveal .modelq{display:block}
-#modeBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.modeToggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pts{list-style:none;padding:0;margin:0 0 14px}
 .pts li{padding:9px 0;border-bottom:1px solid var(--line);line-height:1.45}
 .pts b{color:var(--accent)}
@@ -98,6 +98,11 @@ section.closed .entry,section.closed .empty{display:none}
 .outline li li,.qa li{margin:2px 0}
 .qa ul{margin:6px 0 0;padding-left:20px}
 code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+.dl{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border:1px solid var(--accent);border-radius:16px;color:var(--accent);text-decoration:none;font:14px system-ui,sans-serif}
+.ph{font-size:22px;margin:28px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--accent);color:var(--accent)}
+.txt{background:var(--outbg);border-left:4px solid var(--accent);padding:10px 12px;margin:0 0 12px;white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:0 6px 6px 0}
+.ok{color:#1d6b3a;font:600 14px system-ui,sans-serif;margin:6px 0}
+.no{color:#8a5a00;font:600 14px system-ui,sans-serif;margin:6px 0}
 .qa{border-top:1px solid var(--line);padding:10px 0}
 .qa summary{cursor:pointer;font-weight:bold}
 .qa p{margin:8px 0 0}
@@ -121,7 +126,7 @@ code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padd
 <h1><a href="#" id="backSql" class="back">&#8249; LearnHub</a> <span class="crumb">/ SQL</span></h1>
 <button id="mbtn" aria-label="Open question menu"><i></i></button>
 <nav><a href="#beginner">Beginner</a><a href="#intermediate">Intermediate</a><a href="#advanced">Advanced</a></nav>
-<div class="ctl"><button id="expAll">Expand all</button><button id="colAll">Collapse all</button><button id="modeBtn" title="Hide answers so you can try first">Practice</button></div>
+<div class="ctl"><button id="expAll">Expand all</button><button id="colAll">Collapse all</button><button class="modeToggle" id="modeBtn" title="Hide answers so you can try first">Practice</button></div>
 </header>
 <section id="beginner"><h2>Beginner</h2></section>
 <section id="intermediate"><h2>Intermediate</h2></section>
@@ -131,7 +136,10 @@ code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padd
 <header>
 <h1><a href="#" id="backPy" class="back">&#8249; LearnHub</a> <span class="crumb">/ Python</span></h1>
 </header>
-<p class="empty">Nothing here yet. Python lessons will be added as we learn.</p>
+<div class="ctl"><button class="modeToggle" id="modeBtn2" title="Hide answers so you can try first">Practice</button></div>
+<div id="pyBody"></div>
+<h3 class="ph">Practice</h3>
+<div id="pyPractice"></div>
 </main>
 <main id="pbView" class="view" hidden>
 <header>
@@ -318,9 +326,42 @@ function runSql(q,keys,out,btn){
     out.innerHTML="";var p=document.createElement("p");p.className="err";p.textContent=e.message||String(e);out.appendChild(p);
   }).then(function(){btn.disabled=false;});
 }
+var pyP=null;
+function loadPy(){
+  if(pyP){return pyP;}
+  pyP=new Promise(function(res,rej){
+    var sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/pyodide/v0.28.1/full/pyodide.js";
+    sc.onload=function(){loadPyodide().then(res,rej);};
+    sc.onerror=function(){pyP=null;rej(new Error("Could not load Python. Check your internet connection and try again."));};
+    document.head.appendChild(sc);
+  });
+  return pyP;
+}
+function runPy(code,exp,out,btn){
+  out.innerHTML="";
+  var note=document.createElement("p");note.className="tn";note.textContent="Running... the first run loads Python, so it can take a little while";out.appendChild(note);
+  btn.disabled=true;
+  loadPy().then(function(py){
+    var buf=[],err=null;
+    py.setStdout({batched:function(x){buf.push(x);}});
+    py.setStderr({batched:function(x){buf.push(x);}});
+    try{py.runPython(code,{globals:py.toPy({})});}catch(e){err=String(e.message||e);var i=err.indexOf('File "<exec>"');if(i>0){err=err.slice(i);}}
+    out.innerHTML="";
+    var cap=document.createElement("p");cap.className="tn";cap.textContent="Your output";out.appendChild(cap);
+    var o=document.createElement("pre");o.className="txt";o.textContent=buf.length?buf.join("\n"):"(no output)";out.appendChild(o);
+    if(err){var p=document.createElement("p");p.className="err";p.textContent=err;out.appendChild(p);return;}
+    if(typeof exp==="string"){
+      var m=document.createElement("p");var same=buf.join("\n").trim()===exp.trim();
+      m.className=same?"ok":"no";m.textContent=same?"\u2713 Matches the expected output":"Not the same as the expected output yet";out.appendChild(m);
+    }
+  }).catch(function(e){
+    out.innerHTML="";var p=document.createElement("p");p.className="err";p.textContent=e.message||String(e);out.appendChild(p);
+  }).then(function(){btn.disabled=false;});
+}
 var mains=[];
 var practice=false;
-function editor(sql,keys,main){
+function editor(sql,keys,main,kind){
   var w=document.createElement("div");w.className="ed";
   var ta=document.createElement("textarea");ta.className="sqlbox";ta.value=sql;ta.spellcheck=false;
   ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("autocorrect","off");ta.setAttribute("wrap","off");
@@ -330,11 +371,11 @@ function editor(sql,keys,main){
   var run=document.createElement("button");run.className="runbtn";run.textContent="\u25B6 Run";
   var rs=document.createElement("button");rs.className="rsbtn";rs.textContent="\u21BA Reset";
   var out=document.createElement("div");out.className="live";
-  run.onclick=function(){runSql(ta.value,keys,out,run);};
+  run.onclick=function(){(kind==="py"?runPy:runSql)(ta.value,keys,out,run);};
   rs.onclick=function(){ta.value=sql;rows();out.innerHTML="";};
   bar.appendChild(run);bar.appendChild(rs);
   if(main){
-    ta.placeholder="Write your query here";
+    ta.placeholder=kind==="py"?"Write your code here":"Write your query here";
     var ab=document.createElement("button");ab.className="ansbtn";ab.textContent="Show answer";
     ab.onclick=function(){var en=w.closest(".entry");var on=en.classList.toggle("reveal");ab.textContent=on?"Hide answer":"Show answer";};
     bar.appendChild(ab);
@@ -581,7 +622,152 @@ var pbl=[
      ["Why does a city slicer on customers also filter orders?",["Answer: because of the relationship between the tables","Why: filters flow from the 'one' side to the 'many' side"]],
      ["What are the 3 levels in the Filters pane?",["Answer: this visual, this page and all pages"]],
      ["Which filter type keeps only the top 3 cities by sales?",["Answer: Top N"]],
-     ["How do you stop one chart from filtering another?",["Answer: use Edit interactions in the Format tab, then choose none on the other visual"]]]}
+     ["How do you stop one chart from filtering another?",["Answer: use Edit interactions in the Format tab, then choose none on the other visual"]]]},
+{t:"Lesson 8: CALCULATE and percent of total",
+ sections:[
+  {h:"What CALCULATE does",items:["It changes the filters a measure uses","It is the most important DAX function","Think of it as a WHERE added inside your calculation"]},
+  {h:"Writing it",items:[
+    "Pattern: `CALCULATE(measure, filter)`",
+    ["Example",["`Chennai Sales = CALCULATE([Total Sales], Customers[city] = \"Chennai\")`","`[Total Sales]` is an existing measure, written in square brackets","`Customers[city] = \"Chennai\"` is the filter","The result is always Chennai's sales, even in a chart that shows every city"]]]},
+  {h:"Two kinds of brackets",items:["`[Total Sales]` with only square brackets means a measure","`Customers[city]` with a table name means a column"]},
+  {h:"ALL removes filters",items:["`ALL(Customers[city])` ignores any city filter","Use it when you need an overall total to compare against"]},
+  {h:"Percent of total",items:[
+    ["Example",["`Share = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Customers[city])))`","The top part is the sales for the current city","The bottom part is the sales for all cities","`DIVIDE` safely handles division by zero"]],
+    "Then format the measure as a percentage in the Measure tools tab"]},
+  {h:"For your hand",items:["These formulas are short, and voice typing works for them"]}
+ ],
+ qa:[["What does CALCULATE do?",["Answer: it changes the filters a measure uses","Why: it works like a WHERE added inside your calculation"]],
+     ["In [Total Sales], what do the square brackets mean?",["Answer: it is a measure","Why: a column is written with its table name, like Customers[city]"]],
+     ["Why does Chennai Sales stay the same in a chart by city?",["Answer: CALCULATE fixes the city filter to Chennai"]],
+     ["What does ALL(Customers[city]) do?",["Answer: it removes the city filter","Why: it lets you work out the overall total"]],
+     ["How do you work out each city's share of total sales?",["Answer: divide the city's sales by the sales for all cities","Why: DIVIDE handles division by zero safely"]]]},
+{t:"Lesson 9: Time and dates",
+ sections:[
+  {h:"Why dates need their own table",items:["You want to filter and group by year, quarter and month","Time functions need a table with one row per day","The dates must have no gaps"]},
+  {h:"Making a date table",num:true,items:[
+    ["Create the table",["Open Table view and choose New table","`Calendar = CALENDAR(DATE(2024,1,1), DATE(2025,12,31))`","The dates must cover every date in your orders"]],
+    ["Add columns",["`Year = YEAR(Calendar[Date])`","`Month number = MONTH(Calendar[Date])`","`Month name = FORMAT(Calendar[Date], \"MMM\")`"]],
+    ["Link it",["Calendar[Date] is the 'one' side","Orders[order_date] is the 'many' side"]],
+    ["Mark it",["Choose Mark as date table and pick the Date column"]]]},
+  {h:"Fix the month order",items:["Month names sort alphabetically, so Apr comes before Jan","Select Month name, then Sort by column, and choose Month number"]},
+  {h:"Time measures",items:[
+    ["Year to date",["`Sales YTD = TOTALYTD([Total Sales], Calendar[Date])`","Adds up sales from January 1 to the current date"]],
+    ["Same period last year",["`Sales Last Year = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Calendar[Date]))`"]],
+    ["Growth",["`Growth % = DIVIDE([Total Sales] - [Sales Last Year], [Sales Last Year])`","This works out this year against last year"]]]},
+  {h:"Remember",items:["Always use the Calendar table's Date column in charts and time measures, not the one in Orders","A line chart with Calendar dates lets you drill from year to month to day"]},
+  {h:"For your hand",items:["Make the date table once, then reuse it in every report"]}
+ ],
+ qa:[["Why do you make a separate date table?",["Answer: time functions need one row per day with no gaps"]],
+     ["How do you link the date table to Orders?",["Answer: Calendar[Date] on the 'one' side to Orders[order_date] on the 'many' side"]],
+     ["Why do month names sort wrongly?",["Answer: they sort alphabetically","Why: use Sort by column and pick the month number to fix it"]],
+     ["What does TOTALYTD do?",["Answer: it adds up the measure from January 1 to the current date"]],
+     ["Which date column should charts use?",["Answer: the Date column in the Calendar table","Why: time functions only work with a proper date table"]]]},
+{t:"Lesson 10: Publishing and sharing",
+ sections:[
+  {h:"Where your report lives",num:true,items:[
+    ["On your laptop",["A .pbix file opened in Desktop","Free, and no account needed"]],
+    ["Online",["The Power BI Service","Needs a work or school account"]]]},
+  {h:"Publishing",items:["In Desktop, choose Home, then Publish","Pick a workspace to publish into","My workspace is your own private space"]},
+  {h:"Who can see it online",num:true,items:[
+    ["Free license",["You can only use My workspace","You cannot share with others"]],
+    ["Pro or Premium Per User license",["You can share reports","In a normal workspace, the people you share with also need Pro or Premium Per User"]],
+    ["Premium or Fabric capacity (F64 and above)",["Reports in that workspace can be viewed by people with a free license","This is usually bought by a company"]]]},
+  {h:"Publish to web",items:["A free way to share a report publicly","Anyone with the link can see it, and there is no security at all","Never use it for private or company data"]},
+  {h:"Sharing without any account",items:["Send the .pbix file, but the other person needs Desktop on Windows","Export the report as a PDF from Desktop's File menu","Take screenshots of your dashboards"]},
+  {h:"Refreshing data",items:["A published report does not update by itself","Data stored on your laptop needs a gateway to refresh online","Files in OneDrive or SharePoint can refresh without one"]},
+  {h:"What this means for you",items:["You can learn and build everything in Desktop for free","PDFs and screenshots of your reports can show your skills to others","Online sharing needs a work or school account, which a company or college may give you"]}
+ ],
+ qa:[["Where does a .pbix file open?",["Answer: in Power BI Desktop","Why: Desktop is free and needs no account"]],
+     ["What can a free license do in the Service?",["Answer: use My workspace only, and not share with others"]],
+     ["Who must have Pro or Premium Per User to see a shared report in a normal workspace?",["Answer: the sharer and the people receiving it"]],
+     ["What is the risk of Publish to web?",["Answer: anyone with the link can see the report","Why: there is no security, so never use it for private data"]],
+     ["How can you show a report without any online account?",["Answer: send the .pbix file, export a PDF, or share screenshots"]]]},
+{t:"Lesson 11: Mini project, Ravi's shop dashboard",
+ sections:[
+  {h:"The goal",items:["Build a one-page dashboard for Ravi's shop","It shows total sales, sales by city, sales by month and sales by product"]},
+  {h:"Get the practice files",links:[["Download orders.csv","data/orders.csv"],["Download customers.csv","data/customers.csv"]],items:["orders.csv is messy on purpose, so you practise cleaning","It has 38 rows, including 2 duplicates"]},
+  {h:"Plan: 3 short sessions",items:["Session 1: steps 1 and 2","Session 2: steps 3 to 5","Session 3: steps 6 to 8","Stop and rest your hand between sessions"]},
+  {h:"The steps",num:true,items:[
+    ["Get the data",["Home, then Get data, then Text/CSV","Choose orders.csv and click Transform Data","Repeat for customers.csv"]],
+    ["Clean orders in Power Query",["Amount: Transform, then Replace Values, and replace 'Rs ' with nothing","Amount: set the type to Whole number","Product: Transform, then Format, then Trim","Duplicates: select the oid column, then Remove Rows, then Remove Duplicates","order_date: set the type to Date","Choose Close & Apply"]],
+    ["Check the model",["Open Model view","customers[cid] is the 'one' side and orders[cid] is the 'many' side","Fix the link if Power BI did not make it"]],
+    ["Add a date table",["Create the Calendar table from Lesson 9","Link Calendar[Date] to orders[order_date]","Mark it as a date table"]],
+    ["Write the measures",["`Total Sales = SUM(orders[amount])`","`Orders Count = COUNTROWS(orders)`"]],
+    ["Build the visuals",["Card: Total Sales","Column chart: customers[city] and Total Sales","Line chart: Calendar month and Total Sales","Bar chart: orders[product] and Total Sales","Slicer: Calendar year"]],
+    ["Tidy up",["Give each visual a title","Line them up and keep one message per page"]],
+    ["Save and export",["Save as shop-dashboard.pbix","Export a PDF from the File menu, as proof of your skills"]]]},
+  {h:"Check your answers",items:["Total Sales should be 24,060","Orders Count should be 36","The top city should be Salem with 8,810","The top product should be Lamp with 13,600","If your numbers differ, check the cleaning steps first"]},
+  {h:"For your hand",items:["Use the mouse in short bursts of about 20 minutes","Typing is limited to a few short formulas, and voice typing works for them"]}
+ ],
+ qa:[["Which fixes does orders.csv need?",["Answer: remove 'Rs ' from amount, trim product, remove duplicates and set the data types"]],
+     ["Which table is the 'one' side of the relationship?",["Answer: customers","Why: one customer has many orders"]],
+     ["After cleaning, what should Total Sales be?",["Answer: 24,060"]],
+     ["Which chart suits sales by city?",["Answer: a column chart","Why: it compares categories"]],
+     ["If Total Sales is wrong, what do you check first?",["Answer: the cleaning steps","Why: leftover duplicates or 'Rs ' amounts change the total"]]]},
+{t:"Lesson 12: Good model and report habits",
+ sections:[
+  {h:"The star schema",items:["One fact table sits in the middle","Dimension tables sit around it","Each dimension links to the fact table as one-to-many","Example: orders in the middle, with customers, products and Calendar around it"]},
+  {h:"Why use it",items:["Filters flow in one simple direction, from the dimensions to the fact","Fewer mistakes in your numbers","Reports run faster"]},
+  {h:"Avoid",items:["One giant table with everything repeated on every row","Links between two dimension tables","Many-to-many relationships","Two-way filters, unless you really need them"]},
+  {h:"Tidy the model",num:true,items:[
+    ["Hide key columns",["Right-click a column you won't use in charts, then Hide in report view"]],
+    ["Use clear names",["Total Sales, not Measure1"]],
+    ["Format numbers",["Choose currency, percent or no decimals"]],
+    ["Stop IDs being added up",["Set ID columns like cid to Don't summarize"]]]},
+  {h:"Design the report",items:["One message per page","Put the most important number at the top left","Use about 5 to 7 visuals per page","Write titles that state the insight, like Salem leads sales","Use the same colour for the same meaning","Check View, then Phone layout, so it works on a phone"]},
+  {h:"For your hand",items:["Tidying is a one-time job per report, mostly clicks"]}
+ ],
+ qa:[["What is a star schema?",["Answer: one fact table in the middle with dimension tables around it, each linked one-to-many"]],
+     ["Why avoid one giant table?",["Answer: it repeats the same details on every row","Why: it is bigger, slower and easier to get wrong"]],
+     ["Why hide key columns like cid?",["Answer: so people build charts from the useful columns instead"]],
+     ["What should a chart title say?",["Answer: the insight, like Salem leads sales"]],
+     ["How do you check a report on a phone?",["Answer: View, then Phone layout"]]]},
+{t:"Lesson 13: Turning Power BI into work",
+ sections:[
+  {h:"Be honest about the timeline",items:["Nobody can promise you orders or income","Freelance platforms are very competitive","On Fiverr, earnings are held for 14 days after an order is finished","So your first payment is weeks away, not days"]},
+  {h:"Your portfolio comes first",items:["A portfolio is the most important thing you can have","With no clients yet, you build your own projects","Each project becomes a PDF and a few screenshots","Write 3 short lines for each: the problem, what you built, what it shows"]},
+  {h:"3 portfolio projects to build",num:true,items:[
+    ["Ravi's shop dashboard",["From Lesson 11"]],
+    ["A second dashboard on a different topic",["Examples: school marks or monthly expenses","Use practice or made-up data, never someone's private data"]],
+    ["A dashboard that uses SQL",["Load data with an SQL query","This shows your SQL and Power BI skills together"]]]},
+  {h:"Where to start",num:true,items:[
+    ["Fiverr",["You create fixed gigs, and buyers come to you","No bidding, and you never have to approach anyone","Orders are not guaranteed"]],
+    ["Upwork",["You send proposals to jobs","More competitive, so it suits people with a strong portfolio","Try it later, after Fiverr"]]]},
+  {h:"Gig ideas for a beginner",items:["I will turn your Excel or Google Sheet into a Power BI dashboard","I will clean your messy data using Power Query","I will fix or improve your Power BI report","Start with one very specific gig, then add more as you get reviews"]},
+  {h:"Protect yourself",items:["Work through the platform, so payment is held safely","Never work unpaid upfront","If you offer a cheap or free first project, do it for 1 or 2 only, in return for an honest review","Never post a client's private data in your portfolio"]},
+  {h:"A realistic plan",items:["Weeks 1 and 2: build projects 1 and 2, in short sessions","Week 3: build project 3 and write your gig","Week 4 onward: publish the gig and keep improving your portfolio","Rest your hand between sessions, and go at the pace your body allows"]}
+ ],
+ qa:[["Why build your own projects first?",["Answer: a portfolio is the best proof of your skill","Why: you can build one without any clients"]],
+     ["How does Fiverr differ from Upwork?",["Answer: on Fiverr you create gigs and buyers come to you, and on Upwork you send proposals"]],
+     ["Name one beginner Power BI gig.",["Answer: turning an Excel or Google Sheet into a dashboard, or cleaning messy data with Power Query"]],
+     ["How do you protect your payment?",["Answer: work through the platform and never work unpaid upfront"]],
+     ["What data should never go in your portfolio?",["Answer: a client's private data","Why: use practice or made-up data instead"]]]}
+];
+var pyp=[["Print the text Hello, LearnHub", "print(\"Hello, LearnHub\")", "Hello, LearnHub", "print() shows text on the screen. Text goes inside quotes.", ["print('Hello, LearnHub')"]], ["Store the name Ravi in a variable called name and the number 30 in a variable called age, then print: Ravi is 30 years old", "name = \"Ravi\"\nage = 30\nprint(name, \"is\", age, \"years old\")", "Ravi is 30 years old", "print() puts a space between the items you give it, so the text and the variables join into one sentence.", ["name = \"Ravi\"\nage = 30\nprint(f\"{name} is {age} years old\")  # f-string", "name = \"Ravi\"\nage = 30\nprint(name + \" is \" + str(age) + \" years old\")  # str() turns a number into text"]], ["A bag costs 450. Print the cost of 3 bags.", "price = 450\nqty = 3\nprint(price * qty)", "1350", "* multiplies. Variables keep the numbers easy to change later.", ["print(450 * 3)", "price = 450\nprint(price + price + price)"]], ["Print the data type of 2.5", "print(type(2.5))", "<class 'float'>", "type() tells you the data type. 2.5 has a decimal point, so it is a float.", ["x = 2.5\nprint(type(x))"]], ["Join the first name Ravi and the last name Kumar into one full name with a space between, and print it", "first = \"Ravi\"\nlast = \"Kumar\"\nprint(first + \" \" + last)", "Ravi Kumar", "+ joins text. You add the space as its own text, \" \".", ["first = \"Ravi\"\nlast = \"Kumar\"\nprint(first, last)", "first = \"Ravi\"\nlast = \"Kumar\"\nprint(f\"{first} {last}\")"]], ["Print 5 + 5, with a comment above it that says add numbers", "# add numbers\nprint(5 + 5)", "10", "A line starting with # is a comment. Python ignores it, so only 10 is printed.", ["print(5 + 5)  # add numbers"]], ["Print True if 10 is bigger than 3", "print(10 > 3)", "True", "A comparison like > gives a True or False value, called a bool.", ["result = 10 > 3\nprint(result)"]]];
+var pyl=[
+{t:"Lesson 1: Your first Python",
+ sections:[
+  {h:"What Python is",items:["A programming language that is easy to read","Used for data, automation and apps","Python runs your instructions one line at a time"]},
+  {h:"Where to run it",items:["You can run Python on your phone in Termux, which you already use","Install it with `pkg install python`","Check it worked with `python --version`"]},
+  {h:"Your first program",num:true,items:[
+    ["Start Python",["Type `python` and press Enter","You will see the prompt >>>"]],
+    ["Print a message",["Type `print(\"Hello\")` and press Enter","Python shows Hello on the screen"]],
+    ["Leave Python",["Type `exit()` and press Enter"]]]},
+  {h:"Variables",items:["A variable is a name that stores a value","`name = \"Ravi\"` stores the text Ravi","`age = 30` stores the number 30","`print(name)` shows Ravi","The `=` sign means store, not equals"]},
+  {h:"Data types",items:[
+    ["Text (str)",["Always in quotes, like `\"Ravi\"`"]],
+    ["Whole number (int)",["Like `30`"]],
+    ["Decimal number (float)",["Like `2.5`"]],
+    ["True or false (bool)",["Written `True` or `False`"]]]},
+  {h:"Run it right here",items:["The Practice section below has a Run box for each exercise","Type or edit code there and tap Run to see the output","It says whether your output matches the expected output","The first run loads Python, so it takes a little while"]},
+  {h:"Rules to remember",items:["Text must be inside quotes","Python is case-sensitive, so name and Name are different","A line starting with # is a comment, and Python ignores it"]},
+  {h:"For your hand",items:["Type short lines and take breaks","Voice typing works for most of it, but check quotes and brackets"]}
+ ],
+ qa:[["What does print(\"Hello\") do?",["Answer: it shows Hello on the screen"]],
+     ["What is a variable?",["Answer: a name that stores a value","Why: for example, name = \"Ravi\" stores the text Ravi"]],
+     ["Which is text: 30 or \"30\"?",["Answer: \"30\", because it is in quotes"]],
+     ["What does a # at the start of a line do?",["Answer: it makes the line a comment","Why: Python ignores comments"]],
+     ["Are name and Name the same variable?",["Answer: no","Why: Python is case-sensitive"]]]}
 ];
 function rich(el,t){
   t.split("`").forEach(function(part,i){
@@ -589,15 +775,34 @@ function rich(el,t){
     else if(part){el.appendChild(document.createTextNode(part));}
   });
 }
-function renderPb(){
-  var box=document.getElementById("pbBody");
+function renderPractice(list,box,pre,label){
+  list.forEach(function(r,i){
+    var d=document.createElement("div");d.className="entry";d.id=pre+"-"+(i+1);
+    var q=document.createElement("p");q.className="q";q.textContent=label+(i+1)+". "+r[0];
+    q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
+    d.appendChild(editor(r[1],r[2],true,"py"));
+    var mq=document.createElement("div");mq.className="modelq";
+    var mc=document.createElement("p");mc.className="tn";mc.textContent="Answer";
+    var mp=document.createElement("pre");mp.className="txt";mp.textContent=r[1];
+    mq.appendChild(mc);mq.appendChild(mp);d.appendChild(mq);
+    var oc=document.createElement("p");oc.className="tn ans";oc.textContent="Expected output";d.appendChild(oc);
+    var eo=document.createElement("pre");eo.className="txt ans";eo.textContent=r[2];d.appendChild(eo);
+    var e=document.createElement("p");e.className="e ans";e.textContent=r[3];d.appendChild(e);
+    if(r[4]&&r[4].length){
+      var cap=document.createElement("p");cap.className="tn ans";cap.textContent="Other ways to write it";d.appendChild(cap);
+      r[4].forEach(function(x){var ae=editor(x,r[2],false,"py");ae.classList.add("ans");d.appendChild(ae);});
+    }
+    box.appendChild(d);
+  });
+}
+function renderLessons(list,box,pre){
   function ul(items){
     var u=document.createElement("ul");
     items.forEach(function(x){var li=document.createElement("li");rich(li,x);u.appendChild(li);});
     return u;
   }
-  pbl.forEach(function(L,i){
-    var d=document.createElement("div");d.className="entry";d.id="p-"+(i+1);
+  list.forEach(function(L,i){
+    var d=document.createElement("div");d.className="entry";d.id=pre+"-"+(i+1);
     var q=document.createElement("p");q.className="q";q.textContent=L.t;
     q.onclick=function(){d.classList.toggle("closed");};d.appendChild(q);
     L.sections.forEach(function(sec){
@@ -609,7 +814,8 @@ function renderPb(){
         else{var b=document.createElement("b");b.textContent=it[0];li.appendChild(b);li.appendChild(ul(it[1]));}
         list.appendChild(li);
       });
-      d.appendChild(list);
+      if(sec.items.length){d.appendChild(list);}
+      if(sec.links){var lw=document.createElement("p");sec.links.forEach(function(l){var a=document.createElement("a");a.href=l[1];a.setAttribute("download","");a.className="dl";a.textContent=l[0];lw.appendChild(a);});d.appendChild(lw);}
     });
     var cap=document.createElement("p");cap.className="tn";cap.textContent="Quiz (tap a question to see the answer)";d.appendChild(cap);
     L.qa.forEach(function(x){
@@ -620,11 +826,13 @@ function renderPb(){
     box.appendChild(d);
   });
 }
-renderPb();
+renderLessons(pbl,document.getElementById("pbBody"),"p");
+renderLessons(pyl,document.getElementById("pyBody"),"y");
+renderPractice(pyp,document.getElementById("pyPractice"),"x","Y");
 var subjects=[
   {name:"SQL",view:"sqlView",info:function(){var t=0;Object.keys(data).forEach(function(k){t+=data[k].length;});return t+" questions in 3 levels";}},
   {name:"Power BI",view:"pbView",info:function(){return pbl.length+" lessons";}},
-  {name:"Python",view:"pyView",info:function(){return "Coming soon";}}
+  {name:"Python",view:"pyView",info:function(){return pyl.length+" lessons";}}
 ];
 var views=["home","sqlView","pbView","pyView"];
 function show(id){views.forEach(function(v){document.getElementById(v).hidden=(v!==id);});menu.classList.remove("open");window.scrollTo(0,0);}
@@ -640,12 +848,12 @@ subjects.forEach(function(s){
 ["backSql","backPy","backPb"].forEach(function(id){document.getElementById(id).onclick=function(e){e.preventDefault();show("home");};});
 function applyMode(){
   document.body.classList.toggle("practice",practice);
-  document.getElementById("modeBtn").classList.toggle("on",practice);
+  document.querySelectorAll(".modeToggle").forEach(function(b){b.classList.toggle("on",practice);});
   mains.forEach(function(m){m.ta.value=practice?"":m.sql;m.rows();m.out.innerHTML="";m.ab.textContent="Show answer";});
   document.querySelectorAll(".entry.reveal").forEach(function(x){x.classList.remove("reveal");});
   try{localStorage.setItem("lh-practice",practice?"1":"0");}catch(e){}
 }
-document.getElementById("modeBtn").onclick=function(){practice=!practice;applyMode();};
+document.querySelectorAll(".modeToggle").forEach(function(b){b.onclick=function(){practice=!practice;applyMode();};});
 try{practice=localStorage.getItem("lh-practice")==="1";}catch(e){}
 if(practice){applyMode();}
 show("home");
